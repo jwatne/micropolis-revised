@@ -2560,5 +2560,4 @@ public class Micropolis {
   public ZoneCount getZoneCount() {
     return zoneCount;
   }
-
 }

@@ -121,9 +121,9 @@ class MapScanner extends TileBehavior {
     final ZoneCount zoneCount = getCity().getZoneCount();
 
     if (zonePwrFlag) {
-      zoneCount.setPoweredZoneCount(zoneCount.getPoweredZoneCount() + 1);
+      zoneCount.incrementPoweredZoneCount();
     } else {
-      zoneCount.setUnpoweredZoneCount(zoneCount.getUnpoweredZoneCount() + 1);
+      zoneCount.incrementUnpoweredZoneCount();
     }
 
     return zonePwrFlag;
@@ -389,7 +389,7 @@ class MapScanner extends TileBehavior {
   private void doCommercial() {
     boolean powerOn = checkZonePower();
     final ZoneCount zoneCount = getCity().getZoneCount();
-    zoneCount.setComZoneCount(zoneCount.getComZoneCount() + 1);
+    zoneCount.incrementComZoneCount();
 
     int tpop = commercialZonePop(getTile());
     getCity().setComPop(getCity().getComPop() + tpop);
@@ -428,7 +428,7 @@ class MapScanner extends TileBehavior {
   private void doIndustrial() {
     boolean powerOn = checkZonePower();
     final ZoneCount zoneCount = getCity().getZoneCount();
-    zoneCount.setIndZoneCount(zoneCount.getIndZoneCount() + 1);
+    zoneCount.incrementIndZoneCount();
 
     int tpop = industrialZonePop(getTile());
     getCity().setIndPop(getCity().getIndPop() + tpop);
@@ -464,7 +464,7 @@ class MapScanner extends TileBehavior {
   private void doResidential() {
     boolean powerOn = checkZonePower();
     final ZoneCount zoneCount = getCity().getZoneCount();
-    zoneCount.setResZoneCount(zoneCount.getResZoneCount() + 1);
+    zoneCount.incrementResZoneCount();
 
     int tpop; // population of this zone
     tpop =
