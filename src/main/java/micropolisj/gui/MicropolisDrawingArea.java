@@ -80,7 +80,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
           private void startBlinkTimer() {
             assert blinkTimer == null;
 
-            ActionListener callback = evt -> doBlink();
+            ActionListener callback = _ -> doBlink();
 
             blinkTimer = new Timer(500, callback);
             blinkTimer.start();
@@ -219,8 +219,8 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
     for (int y = minY; y < maxY; y++) {
       for (int x = maxX - 1; x >= minX; x--) {
         int cell = m.getTile(x, y);
-        boolean blinkUnpoweredZones = true;
-        if (blinkUnpoweredZones && isZoneCenter(cell) && !m.isTilePowered(x, y)) {
+
+        if (isZoneCenter(cell) && !m.isTilePowered(x, y)) {
           unpoweredZones.add(new Point(x, y));
           if (blink) cell = LIGHTNINGBOLT;
         }
@@ -293,6 +293,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
     setToolCursor(tp);
   }
 
+  @SuppressWarnings("ClassEscapesDefinedScope")
   public void setToolCursor(ToolCursor newCursor) {
     if (toolCursor == newCursor) return;
     if (toolCursor != null && toolCursor.equals(newCursor)) return;
@@ -404,7 +405,7 @@ public class MicropolisDrawingArea extends JComponent implements Scrollable, Map
   }
 
   private int getShakeModifier(int row) {
-    return (int) Math.round(4.0 * StrictMath.sin((shakeStep + row / 2) / 2.0));
+    return (int) Math.round(4.0 * StrictMath.sin((shakeStep + (double) row / 2) / 2.0));
   }
 
   private static class ToolCursor {

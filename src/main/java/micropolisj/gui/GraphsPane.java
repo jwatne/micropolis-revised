@@ -21,10 +21,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.geom.Path2D;
-import java.util.Arrays;
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.ResourceBundle;
+import java.util.*;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
@@ -60,7 +57,7 @@ public class GraphsPane extends JPanel implements CityListener {
     engine.addListener(this);
 
     JButton dismissBtn = new JButton(strings.getString("dismiss_graph"));
-    dismissBtn.addActionListener(evt -> onDismissClicked());
+    dismissBtn.addActionListener(_ -> onDismissClicked());
     add(dismissBtn, BorderLayout.PAGE_END);
 
     JPanel b1 = new JPanel(new BorderLayout());
@@ -76,13 +73,13 @@ public class GraphsPane extends JPanel implements CityListener {
     c.insets = new Insets(1, 1, 1, 1);
     tenYearsBtn = new JToggleButton(strings.getString("ten_years"));
     tenYearsBtn.setMargin(new Insets(0, 0, 0, 0));
-    tenYearsBtn.addActionListener(evt -> setTimePeriod(TimePeriod.TEN_YEARS));
+    tenYearsBtn.addActionListener(_ -> setTimePeriod(TimePeriod.TEN_YEARS));
     toolsPane.add(tenYearsBtn, c);
 
     c.gridy++;
     onetwentyYearsBtn = new JToggleButton(strings.getString("onetwenty_years"));
     onetwentyYearsBtn.setMargin(new Insets(0, 0, 0, 0));
-    onetwentyYearsBtn.addActionListener(evt -> setTimePeriod(TimePeriod.ONETWENTY_YEARS));
+    onetwentyYearsBtn.addActionListener(_ -> setTimePeriod(TimePeriod.ONETWENTY_YEARS));
     toolsPane.add(onetwentyYearsBtn, c);
 
     c.gridx = 0;
@@ -152,8 +149,8 @@ public class GraphsPane extends JPanel implements CityListener {
     String icon1name = strings.getString("graph_button." + graph.name());
     String icon2name = strings.getString("graph_button." + graph.name() + ".selected");
 
-    Icon icon1 = new ImageIcon(getClass().getResource("/" + icon1name));
-    Icon icon2 = new ImageIcon(getClass().getResource("/" + icon2name));
+    Icon icon1 = new ImageIcon(Objects.requireNonNull(getClass().getResource("/" + icon1name)));
+    Icon icon2 = new ImageIcon(Objects.requireNonNull(getClass().getResource("/" + icon2name)));
 
     JToggleButton btn = new JToggleButton();
     btn.setIcon(icon1);
@@ -164,7 +161,7 @@ public class GraphsPane extends JPanel implements CityListener {
     btn.setContentAreaFilled(false);
     btn.setMargin(new Insets(0, 0, 0, 0));
 
-    btn.addActionListener(evt -> graphArea.repaint());
+    btn.addActionListener(_ -> graphArea.repaint());
 
     dataBtns.put(graph, btn);
     return btn;
@@ -255,7 +252,7 @@ public class GraphsPane extends JPanel implements CityListener {
       }
 
       int history = isOneTwenty ? 239 : 119;
-      Map<GraphData, Path2D.Double> paths = new EnumMap(GraphData.class);
+      EnumMap<GraphData, Path2D.Double> paths = new EnumMap<>(GraphData.class);
       double scale = Math.max(256.0, getHistoryMax());
       for (GraphData gd : GraphData.values()) {
         if (dataBtns.get(gd).isSelected()) {
@@ -321,22 +318,14 @@ public class GraphsPane extends JPanel implements CityListener {
 
     private int getHistoryValue(GraphData graph, int pos) {
       assert pos >= 0 && pos < 240;
-      switch (graph) {
-        case RESPOP:
-          return engine.getHistory().getRes()[pos];
-        case COMPOP:
-          return engine.getHistory().getCom()[pos];
-        case INDPOP:
-          return engine.getHistory().getInd()[pos];
-        case MONEY:
-          return engine.getHistory().getMoney()[pos];
-        case CRIME:
-          return engine.getHistory().getCrime()[pos];
-        case POLLUTION:
-          return engine.getHistory().getPollution()[pos];
-        default:
-          throw new Error("unexpected");
-      }
+      return switch (graph) {
+        case RESPOP -> engine.getHistory().getRes()[pos];
+        case COMPOP -> engine.getHistory().getCom()[pos];
+        case INDPOP -> engine.getHistory().getInd()[pos];
+        case MONEY -> engine.getHistory().getMoney()[pos];
+        case CRIME -> engine.getHistory().getCrime()[pos];
+        case POLLUTION -> engine.getHistory().getPollution()[pos];
+      };
     }
   }
 }

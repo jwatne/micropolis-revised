@@ -10,7 +10,7 @@ package micropolisj.engine;
 
 /**
  * Implements the airplane. The airplane appears if the city contains an airport. It first takes
- * off, then flies around randomly, occassionally crashing.
+ * off, then flies around randomly, occasionally crashing.
  */
 public class AirplaneSprite extends Sprite {
   // Note: frames 1-8 used for regular movement
@@ -63,7 +63,7 @@ public class AirplaneSprite extends Sprite {
       destY = getCity().getRandom().nextInt(getCity().getHeight()) * 16 + 8;
     }
 
-    if (!getCity().isNoDisasters()) {
+    if (getCity().hasDisaster()) {
       boolean explode = false;
 
       for (Sprite s : getCity().allSprites()) {

@@ -53,14 +53,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.Stack;
+import java.util.*;
 
 /**
  * The main simulation engine for Micropolis. The front-end should call animate() periodically to
@@ -112,8 +105,8 @@ public class Micropolis {
   private int[][] crimeMem;
   private int[][] popDensity;
   private int[][] rateOGMem; // rate of growth?
-  private int[][] fireRate; // firestations reach- used for overlay graphs
-  private int[][] policeMapEffect; // police stations reach- used for overlay graphs
+  private int[][] fireRate; // fire stations reach: used for overlay graphs
+  private int[][] policeMapEffect; // police stations reach: used for overlay graphs
   private boolean autoBulldoze = true;
   private boolean autoBudget;
   private Speed simSpeed = Speed.NORMAL;
@@ -131,8 +124,8 @@ public class Micropolis {
   private int cityTime; // counts "weeks" (actually, 1/48'ths years)
   // full size arrays
   private char[][] map;
-  private int[][] fireStMap; // firestations- cleared and rebuilt each sim cycle
-  private int[][] policeMap; // police stations- cleared and rebuilt each sim cycle
+  private int[][] fireStMap; // fire stations: cleared and rebuilt each sim cycle
+  private int[][] policeMap; // police stations: cleared and rebuilt each sim cycle
   private int[][] comRate;
   // census numbers, reset in phase 0 of each cycle, summed during map scan
   private int poweredZoneCount;
@@ -167,7 +160,7 @@ public class Micropolis {
   private int indValve; // ranges between -1500 and 1500
   private boolean resCap; // residents demand a stadium, caps resValve at 0
   private boolean comCap; // commerce demands airport,   caps comValve at 0
-  private boolean indCap; // industry demands sea port,  caps indValve at 0
+  private boolean indCap; // industry demands seaport,  caps indValve at 0
   private int roadEffect = 32;
   private int policeEffect = 1000;
   private int fireEffect = 1000;
@@ -215,19 +208,19 @@ public class Micropolis {
   public Micropolis() {
     random = DEFAULT_PRNG;
     evaluation = new CityEval(this);
-    init(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+    init();
     initTileBehaviors();
   }
 
   static boolean isTileDozeable(ToolEffectIfc eff) {
     int myTile = eff.getTile(0, 0);
     TileSpec ts = Tiles.get(myTile);
-    if (ts.isCanBulldoze()) {
+    if (Objects.requireNonNull(ts).isCanBulldoze()) {
       return true;
     }
 
     if (ts.getOwner() != null) {
-      // part of a zone; only bulldozeable if the owner tile is
+      // part of a zone; only bulldoze-able if the owner tile is
       // no longer intact.
 
       int baseTile = eff.getTile(-ts.getOwnerOffsetX(), -ts.getOwnerOffsetY());
@@ -319,12 +312,12 @@ public class Micropolis {
     fireFundsChanged();
   }
 
-  private void init(int width, int height) {
-    map = new char[height][width];
-    powerMap = new boolean[height][width];
+  private void init() {
+    map = new char[Micropolis.DEFAULT_HEIGHT][Micropolis.DEFAULT_WIDTH];
+    powerMap = new boolean[Micropolis.DEFAULT_HEIGHT][Micropolis.DEFAULT_WIDTH];
 
-    int hX = (width + 1) / 2;
-    int hY = (height + 1) / 2;
+    int hX = (Micropolis.DEFAULT_WIDTH + 1) / 2;
+    int hY = (Micropolis.DEFAULT_HEIGHT + 1) / 2;
 
     landValueMem = new int[hY][hX];
     pollutionMem = new int[hY][hX];
@@ -332,13 +325,13 @@ public class Micropolis {
     popDensity = new int[hY][hX];
     trfDensity = new int[hY][hX];
 
-    int qX = (width + 3) / 4;
-    int qY = (height + 3) / 4;
+    int qX = (Micropolis.DEFAULT_WIDTH + 3) / 4;
+    int qY = (Micropolis.DEFAULT_HEIGHT + 3) / 4;
 
     terrainMem = new int[qY][qX];
 
-    int smX = (width + 7) / 8;
-    int smY = (height + 7) / 8;
+    int smX = (Micropolis.DEFAULT_WIDTH + 7) / 8;
+    int smY = (Micropolis.DEFAULT_HEIGHT + 7) / 8;
 
     rateOGMem = new int[smY][smX];
     fireStMap = new int[smY][smX];
@@ -892,7 +885,7 @@ public class Micropolis {
 
     //
     // Note: brownouts are based on total number of power plants, not the number
-    // of powerplants connected to your city.
+    // of power plants connected to your city.
     //
 
     int maxPower = coalCount * 700 + nuclearCount * 2000;
@@ -1091,17 +1084,13 @@ public class Micropolis {
 
     int z = gameLevel;
     temp = 1.0;
-    switch (z) {
-      case 0:
-        temp = 1.2;
-        break;
-      case 1:
-        temp = 1.1;
-        break;
-      case 2:
-        temp = 0.98;
-        break;
-    }
+    temp =
+        switch (z) {
+          case 0 -> 1.2;
+          case 1 -> 1.1;
+          case 2 -> 0.98;
+          default -> temp;
+        };
 
     double projectedIndPop = indPop * laborBase * temp;
     if (projectedIndPop < 5.0) projectedIndPop = 5.0;
@@ -1153,14 +1142,14 @@ public class Micropolis {
     }
 
     if (indCap && indValve > 0) {
-      // industry demands sea port
+      // industry demands seaport
       indValve = 0;
     }
 
     fireDemandChanged();
   }
 
-  // calculate manhatten distance (in 2-units) from center of city
+  // calculate Manhattan distance (in 2-units) from center of city
   // capped at 32
   private int getDisCC(int x, int y) {
     assert x >= 0 && x <= getWidth() / 2;
@@ -1421,7 +1410,7 @@ public class Micropolis {
     spend(-cashFlow);
 
     hist.setTotalFunds(budget.getTotalFunds());
-    financialHistory.add(0, hist);
+    financialHistory.addFirst(hist);
 
     budget.setTaxFund(0);
     budget.setRoadFundEscrow(0);
@@ -1547,8 +1536,8 @@ public class Micropolis {
     autoBulldoze = dis.readShort() != 0; // 52
     autoBudget = dis.readShort() != 0;
     autoGo = dis.readShort() != 0; // 54
-    dis.readShort(); // userSoundOn (this setting not saved to game file
-    // in this edition of the game)
+    dis.readShort(); // userSoundOn (this setting not saved to game file in this edition of the
+    // game)
     cityTax = dis.readShort(); // 56
     taxEffect = cityTax;
     int simSpeedAsInt = dis.readShort();
@@ -1681,6 +1670,7 @@ public class Micropolis {
         // so read in that 128-byte header and continue
         // as before.
         byte[] bbHeader = new byte[128];
+        //noinspection ResultOfMethodCallIgnored
         fis.read(bbHeader);
       }
       load(dis);
@@ -1858,7 +1848,7 @@ public class Micropolis {
   /**
    * Force a meltdown to occur.
    *
-   * @return true if a metldown was initiated.
+   * @return true if a meltdown was initiated.
    */
   public boolean makeMeltdown() {
     ArrayList<CityLocation> candidates = new ArrayList<>();
@@ -1958,8 +1948,8 @@ public class Micropolis {
   }
 
   /**
-   * Makes all component tiles of a zone bulldozable. Should be called whenever the key zone tile of
-   * a zone is destroyed, since otherwise the user would no longer have a way of destroying the
+   * Makes all component tiles of a zone bulldoze-able. Should be called whenever the key zone tile
+   * of a zone is destroyed, since otherwise the user would no longer have a way of destroying the
    * zone.
    *
    * @see #shutdownZone
@@ -1970,8 +1960,8 @@ public class Micropolis {
     assert isZoneCenter(zoneTile);
     CityDimension dim = getZoneSizeFor(zoneTile);
     assert dim != null;
-    assert dim.width >= 3;
-    assert dim.height >= 3;
+    assert dim.width() >= 3;
+    assert dim.height() >= 3;
 
     // this will take care of stopping smoke animations
     shutdownZone(xpos, ypos, dim);
@@ -1984,11 +1974,11 @@ public class Micropolis {
    * @see #shutdownZone
    */
   void powerZone(int xpos, int ypos, CityDimension zoneSize) {
-    assert zoneSize.width >= 3;
-    assert zoneSize.height >= 3;
+    assert zoneSize.width() >= 3;
+    assert zoneSize.height() >= 3;
 
-    for (int dx = 0; dx < zoneSize.width; dx++) {
-      for (int dy = 0; dy < zoneSize.height; dy++) {
+    for (int dx = 0; dx < zoneSize.width(); dx++) {
+      for (int dy = 0; dy < zoneSize.height(); dy++) {
         int x = xpos - 1 + dx;
         int y = ypos - 1 + dy;
         int tile = getTileRaw(x, y);
@@ -2008,11 +1998,11 @@ public class Micropolis {
    * @see #killZone
    */
   void shutdownZone(int xpos, int ypos, CityDimension zoneSize) {
-    assert zoneSize.width >= 3;
-    assert zoneSize.height >= 3;
+    assert zoneSize.width() >= 3;
+    assert zoneSize.height() >= 3;
 
-    for (int dx = 0; dx < zoneSize.width; dx++) {
-      for (int dy = 0; dy < zoneSize.height; dy++) {
+    for (int dx = 0; dx < zoneSize.width(); dx++) {
+      for (int dy = 0; dy < zoneSize.height(); dy++) {
         int x = xpos - 1 + dx;
         int y = ypos - 1 + dy;
         int tile = getTileRaw(x, y);
@@ -2281,8 +2271,8 @@ public class Micropolis {
     return simSpeed;
   }
 
-  public boolean isNoDisasters() {
-    return noDisasters;
+  public boolean hasDisaster() {
+    return !noDisasters;
   }
 
   public int getGameLevel() {

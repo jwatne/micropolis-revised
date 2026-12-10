@@ -32,7 +32,7 @@ mvn clean package
 After a successful build, the executable JAR file will be created in the `target/` directory:
 
 ```bash
-java -jar target/micropolis-1.0.0-SNAPSHOT.jar
+java -jar target/micropolis-2.0.0.jar
 ```
 
 # Running

@@ -83,39 +83,32 @@ class RoadLikeTool extends ToolStroke {
     // either width or height equal to one.
 
     assert getTool().getSize() == 1;
+    CityRect r = new CityRect();
+
     if (Math.abs(getXdest() - getXpos()) >= Math.abs(getYdest() - getYpos())) {
       // horizontal line
-      CityRect r = new CityRect();
       r.setX(Math.min(getXpos(), getXdest()));
       r.setWidth(Math.abs(getXdest() - getXpos()) + 1);
       r.setY(getYpos());
       r.setHeight(1);
-      return r;
     } else {
       // vertical line
-      CityRect r = new CityRect();
       r.setX(getXpos());
       r.setWidth(1);
       r.setY(Math.min(getYpos(), getYdest()));
       r.setHeight(Math.abs(getYdest() - getYpos()) + 1);
-      return r;
     }
+
+    return r;
   }
 
   private boolean applySingle(ToolEffectIfc eff) {
-    switch (getTool()) {
-      case RAIL:
-        return applyRailTool(eff);
-
-      case ROADS:
-        return applyRoadTool(eff);
-
-      case WIRE:
-        return applyWireTool(eff);
-
-      default:
-        throw new RuntimeException("Unexpected tool: " + getTool());
-    }
+    return switch (getTool()) {
+      case RAIL -> applyRailTool(eff);
+      case ROADS -> applyRoadTool(eff);
+      case WIRE -> applyWireTool(eff);
+      default -> throw new RuntimeException("Unexpected tool: " + getTool());
+    };
   }
 
   private boolean applyRailTool(ToolEffectIfc eff) {

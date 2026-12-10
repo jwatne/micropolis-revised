@@ -62,7 +62,7 @@ public class TileSpec {
     return ts;
   }
 
-  public static String[] generateTileNames(Map recipe) {
+  public static String[] generateTileNames(@SuppressWarnings("rawtypes") Map recipe) {
     int ntiles = recipe.size();
     String[] tileNames = new String[ntiles];
     ntiles = 0;

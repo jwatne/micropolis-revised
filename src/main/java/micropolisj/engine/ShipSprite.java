@@ -16,7 +16,7 @@ import static micropolisj.engine.TileConstants.RAILBASE;
 import static micropolisj.engine.TileConstants.RIVER;
 
 /**
- * Implements the cargo ship. The cargo ship is created if the city contains a sea port. It follows
+ * Implements the cargo ship. The cargo ship is created if the city contains a seaport. It follows
  * the river "channel" that was originally generated. It frequently turns around.
  */
 public class ShipSprite extends Sprite {
@@ -120,7 +120,7 @@ public class ShipSprite extends Sprite {
       }
     }
     if (!found) {
-      if (!getCity().isNoDisasters()) {
+      if (getCity().hasDisaster()) {
         explodeSprite();
         destroyTile(getX() / 16, getY() / 16);
       }

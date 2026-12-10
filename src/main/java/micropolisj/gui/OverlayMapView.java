@@ -394,7 +394,7 @@ public class OverlayMapView extends JComponent implements Scrollable, MapListene
   private void dragViewTo(Point p) {
     if (views.isEmpty()) return;
 
-    ConnectedView cv = views.get(0);
+    ConnectedView cv = views.getFirst();
     Dimension d = cv.scrollPane.getViewport().getExtentSize();
     Dimension mapSize = cv.scrollPane.getViewport().getViewSize();
 

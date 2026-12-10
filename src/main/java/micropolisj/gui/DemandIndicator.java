@@ -17,6 +17,7 @@ import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.image.BufferedImage;
 import java.net.URL;
+import java.util.Objects;
 import javax.swing.ImageIcon;
 import javax.swing.JComponent;
 import micropolisj.engine.CityListener;
@@ -40,7 +41,7 @@ public class DemandIndicator extends JComponent implements CityListener {
 
   private static BufferedImage loadImage() {
     URL iconUrl = MicropolisDrawingArea.class.getResource("/demandg.png");
-    Image refImage = new ImageIcon(iconUrl).getImage();
+    Image refImage = new ImageIcon(Objects.requireNonNull(iconUrl)).getImage();
 
     BufferedImage bi =
         new BufferedImage(

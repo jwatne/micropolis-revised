@@ -11,5 +11,5 @@ Instead, report it privately by emailing [mail@daniel-heid.de](mailto:mail@danie
 with a description of the issue and steps to reproduce it.
 
 You should expect an initial response within a few days. If the vulnerability is
-confirmed, a fix will be released as soon as possible and you will be credited
+confirmed, a fix will be released as soon as possible, and you will be credited
 in the release notes, unless you prefer to remain anonymous.

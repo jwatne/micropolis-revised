@@ -27,8 +27,7 @@ public class CityLocation {
 
   @Override
   public boolean equals(Object obj) {
-    if (obj instanceof CityLocation) {
-      CityLocation rhs = (CityLocation) obj;
+    if (obj instanceof CityLocation rhs) {
       return x == rhs.x && y == rhs.y;
     } else {
       return false;

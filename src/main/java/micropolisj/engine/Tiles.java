@@ -14,6 +14,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 
 /** Provides global methods for loading tile specifications. */
@@ -33,7 +34,8 @@ class Tiles {
   private static void readTiles() throws IOException {
     Properties tilesRc = new Properties();
     tilesRc.load(
-        new InputStreamReader(Tiles.class.getResourceAsStream("/graphics/tiles.rc"), UTF8));
+        new InputStreamReader(
+            Objects.requireNonNull(Tiles.class.getResourceAsStream("/graphics/tiles.rc")), UTF8));
 
     String[] tileNames = TileSpec.generateTileNames(tilesRc);
     tiles = new TileSpec[tileNames.length];

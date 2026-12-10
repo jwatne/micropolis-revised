@@ -8,6 +8,8 @@
 
 package micropolisj.engine;
 
+import java.util.Objects;
+
 import static micropolisj.engine.TileConstants.COMCLR;
 import static micropolisj.engine.TileConstants.DIRT;
 import static micropolisj.engine.TileConstants.FOUNTAIN;
@@ -239,7 +241,8 @@ public class ToolStroke {
   void applyZone(ToolEffectIfc eff, int base) {
     assert isZoneCenter(base);
 
-    BuildingInfo bi = Tiles.get(base).getBuildingInfo();
+    assert Tiles.get(base) != null;
+    BuildingInfo bi = Objects.requireNonNull(Tiles.get(base)).getBuildingInfo();
     if (bi == null) {
       throw new RuntimeException("Cannot applyZone to #" + base);
     }

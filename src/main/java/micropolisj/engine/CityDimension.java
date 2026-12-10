@@ -9,25 +9,12 @@
 package micropolisj.engine;
 
 /** Encapsulates the width and height of a rectangular section of a Micropolis city. */
-public class CityDimension {
-  public final int width;
-  public final int height;
-
-  public CityDimension(int width, int height) {
-    this.width = width;
-    this.height = height;
-  }
-
-  @Override
-  public int hashCode() {
-    return width * 33 + height;
-  }
+public record CityDimension(int width, int height) {
 
   @Override
   public boolean equals(Object obj) {
-    if (obj instanceof CityDimension) {
-      CityDimension rhs = (CityDimension) obj;
-      return width == rhs.width && height == rhs.height;
+    if (obj instanceof CityDimension(int width1, int height1)) {
+      return width == width1 && height == height1;
     } else {
       return false;
     }

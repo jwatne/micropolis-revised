@@ -86,7 +86,7 @@ class ToolEffect implements ToolEffectIfc {
     }
 
     for (SoundInfo si : preview.getSounds()) {
-      city.makeSound(si.getX(), si.getY(), si.getSound());
+      city.makeSound(si.x(), si.y(), si.sound());
     }
 
     if (anyFound && preview.getCost() != 0) {

@@ -24,10 +24,7 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Properties;
+import java.util.*;
 import javax.swing.ImageIcon;
 import micropolisj.engine.SpriteKind;
 import micropolisj.engine.TileSpec;
@@ -84,7 +81,7 @@ public class TileImages {
 
   private static SourceImage loadImage(String fileName) {
     URL pngFile = TileImages.class.getResource("/graphics/" + fileName + ".png");
-    ImageIcon ii = new ImageIcon(pngFile);
+    ImageIcon ii = new ImageIcon(Objects.requireNonNull(pngFile));
     return new SourceImage(ii.getImage());
   }
 
@@ -97,7 +94,8 @@ public class TileImages {
 
     Properties recipe = new Properties();
     try (InputStream recipeFile = TileImages.class.getResourceAsStream("/graphics/tiles.rc")) {
-      recipe.load(new InputStreamReader(recipeFile, StandardCharsets.UTF_8));
+      recipe.load(
+          new InputStreamReader(Objects.requireNonNull(recipeFile), StandardCharsets.UTF_8));
     } catch (IOException e) {
       throw new UncheckedIOException("Could not load tiles recipe file tiles.rc", e);
     }
@@ -128,7 +126,7 @@ public class TileImages {
 
       SourceImage sourceImg = ref.getImage();
       gr.drawImage(
-          sourceImg.getImage(),
+          sourceImg.image(),
           0,
           0,
           tileWidth,

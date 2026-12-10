@@ -123,6 +123,7 @@ public class MonsterSprite extends Sprite {
         d = (newFrame - 1) / 3;
         z = (newFrame - 1) % 3;
 
+        //noinspection ReassignedVariable,ConstantValue
         assert d < 4;
       } else {
         d = 4;

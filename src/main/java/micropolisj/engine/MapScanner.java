@@ -43,6 +43,8 @@ import static micropolisj.engine.TileConstants.isRoadAny;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 import static micropolisj.engine.TileConstants.residentialZonePop;
 
+import java.util.Objects;
+
 /**
  * Process individual tiles of the map for each cycle. In each sim cycle each tile will get
  * activated, and this class contains the activation code.
@@ -132,10 +134,11 @@ class MapScanner extends TileBehavior {
 
     if (newPower && !oldPower) {
       getCity().setTilePower(getXpos(), getYpos(), true);
-      getCity().powerZone(getXpos(), getYpos(), getZoneSizeFor(getTile()));
+      getCity().powerZone(getXpos(), getYpos(), Objects.requireNonNull(getZoneSizeFor(getTile())));
     } else if (!newPower && oldPower) {
       getCity().setTilePower(getXpos(), getYpos(), false);
-      getCity().shutdownZone(getXpos(), getYpos(), getZoneSizeFor(getTile()));
+      getCity()
+          .shutdownZone(getXpos(), getYpos(), Objects.requireNonNull(getZoneSizeFor(getTile())));
     }
 
     return newPower;
@@ -150,7 +153,8 @@ class MapScanner extends TileBehavior {
   private void zonePlop(int base) {
     assert isZoneCenter(base);
 
-    BuildingInfo bi = Tiles.get(base).getBuildingInfo();
+    assert Tiles.get(base) != null;
+    BuildingInfo bi = Objects.requireNonNull(Tiles.get(base)).getBuildingInfo();
     assert bi != null;
 
     for (int y = getYpos() - 1; y < getYpos() - 1 + bi.getHeight(); y++) {
@@ -192,7 +196,7 @@ class MapScanner extends TileBehavior {
 
   private void doNuclearPower() {
     checkZonePower();
-    if (!getCity().isNoDisasters()
+    if (getCity().hasDisaster()
         && getRandom().nextInt(MELTDOWN_TAB[getCity().getGameLevel()] + 1) == 0) {
       getCity().doMeltdown(getXpos(), getYpos());
       return;
@@ -565,7 +569,6 @@ class MapScanner extends TileBehavior {
       int xx = getXpos() + zeX[bestLoc];
       int yy = getYpos() + zeY[bestLoc];
       int houseNumber = value * 3 + getRandom().nextInt(3);
-      assert houseNumber >= 0 && houseNumber < 12;
 
       assert getCity().testBounds(xx, yy);
       getCity().setTile(xx, yy, (char) (HOUSE + houseNumber));

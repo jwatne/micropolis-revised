@@ -33,8 +33,7 @@ public class CityRect {
 
   @Override
   public boolean equals(Object obj) {
-    if (obj instanceof CityRect) {
-      CityRect rhs = (CityRect) obj;
+    if (obj instanceof CityRect rhs) {
       return x == rhs.x && y == rhs.y && width == rhs.width && height == rhs.height;
     } else {
       return false;

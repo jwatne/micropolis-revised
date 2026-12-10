@@ -8,6 +8,8 @@
 
 package micropolisj.engine;
 
+import java.util.Objects;
+
 /**
  * Contains symbolic names of certain tile values, and helper functions to test tile attributes.
  * Attributes of tiles that are interesting:
@@ -555,7 +557,7 @@ public class TileConstants {
     assert (tile & LOMASK) == tile;
 
     TileSpec ts = Tiles.get(tile);
-    return ts.getPopulation();
+    return Objects.requireNonNull(ts).getPopulation();
   }
 
   /**
@@ -567,7 +569,7 @@ public class TileConstants {
     assert (tile & LOMASK) == tile;
 
     TileSpec ts = Tiles.get(tile);
-    return ts.getPopulation() / 8;
+    return Objects.requireNonNull(ts).getPopulation() / 8;
   }
 
   /**
@@ -579,6 +581,6 @@ public class TileConstants {
     assert (tile & LOMASK) == tile;
 
     TileSpec ts = Tiles.get(tile);
-    return ts.getPopulation() / 8;
+    return Objects.requireNonNull(ts).getPopulation() / 8;
   }
 }

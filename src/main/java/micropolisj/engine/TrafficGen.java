@@ -149,22 +149,22 @@ public class TrafficGen {
 
   private boolean driveDone() {
     int low, high;
-    switch (sourceZone) {
-      case RESIDENTIAL:
-        low = COMBASE;
-        high = NUCLEAR;
-        break;
-      case COMMERCIAL:
-        low = LHTHR;
-        high = PORT;
-        break;
-      case INDUSTRIAL:
-        low = LHTHR;
-        high = COMBASE;
-        break;
-      default:
-        throw new RuntimeException("unreachable");
-    }
+    high =
+        switch (sourceZone) {
+          case RESIDENTIAL -> {
+            low = COMBASE;
+            yield NUCLEAR;
+          }
+          case COMMERCIAL -> {
+            low = LHTHR;
+            yield PORT;
+          }
+          case INDUSTRIAL -> {
+            low = LHTHR;
+            yield COMBASE;
+          }
+          default -> throw new RuntimeException("unreachable");
+        };
 
     if (mapY > 0) {
       int tile = city.getTile(mapX, mapY - 1);
