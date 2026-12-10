@@ -54,18 +54,18 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.*;
+import micropolisj.model.ZoneCount;
 
 /**
  * The main simulation engine for Micropolis. The front-end should call animate() periodically to
  * move the simulation forward in time.
  */
 public class Micropolis {
+  public static final int CENSUSRATE = 4;
+  static final Random DEFAULT_PRNG = new Random();
   private static final int NORTH_EDGE = 5;
   private static final int EAST_EDGE = 7;
   private static final int SOUTH_EDGE = 1;
-
-  public static final int CENSUSRATE = 4;
-  static final Random DEFAULT_PRNG = new Random();
   private static final int DEFAULT_WIDTH = 120;
 
   // half-size arrays
@@ -128,18 +128,15 @@ public class Micropolis {
   private int[][] policeMap; // police stations: cleared and rebuilt each sim cycle
   private int[][] comRate;
   // census numbers, reset in phase 0 of each cycle, summed during map scan
-  private int poweredZoneCount;
-  private int unpoweredZoneCount;
+  private ZoneCount zoneCount;
   private int roadTotal;
   private int railTotal;
   private int firePop;
-  private int resZoneCount;
-  private int comZoneCount;
-  private int indZoneCount;
   private int resPop;
   private int comPop;
   private int indPop;
   private int hospitalCount;
+
   private int churchCount;
   private int policeCount;
   private int fireStationCount;
@@ -315,6 +312,7 @@ public class Micropolis {
   private void init() {
     map = new char[Micropolis.DEFAULT_HEIGHT][Micropolis.DEFAULT_WIDTH];
     powerMap = new boolean[Micropolis.DEFAULT_HEIGHT][Micropolis.DEFAULT_WIDTH];
+    zoneCount = new ZoneCount();
 
     int hX = (Micropolis.DEFAULT_WIDTH + 1) / 2;
     int hY = (Micropolis.DEFAULT_HEIGHT + 1) / 2;
@@ -502,17 +500,13 @@ public class Micropolis {
   }
 
   private void clearCensus() {
-    poweredZoneCount = 0;
-    unpoweredZoneCount = 0;
+    zoneCount.clearCensus();
     firePop = 0;
     roadTotal = 0;
     railTotal = 0;
     resPop = 0;
     comPop = 0;
     indPop = 0;
-    resZoneCount = 0;
-    comZoneCount = 0;
-    indZoneCount = 0;
     hospitalCount = 0;
     churchCount = 0;
     policeCount = 0;
@@ -2052,23 +2046,23 @@ public class Micropolis {
 
     checkGrowth();
 
-    int totalZoneCount = resZoneCount + comZoneCount + indZoneCount;
+    int totalZoneCount = zoneCount.getTotalZoneCount();
     int powerCount = nuclearCount + coalCount;
 
     int z = cityTime % 64;
     switch (z) {
       case 1:
-        if (totalZoneCount / 4 >= resZoneCount) {
+        if (totalZoneCount / 4 >= zoneCount.getResZoneCount()) {
           sendMessage(MicropolisMessage.NEED_RES);
         }
         break;
       case 5:
-        if (totalZoneCount / 8 >= comZoneCount) {
+        if (totalZoneCount / 8 >= zoneCount.getComZoneCount()) {
           sendMessage(MicropolisMessage.NEED_COM);
         }
         break;
       case 10:
-        if (totalZoneCount / 8 >= indZoneCount) {
+        if (totalZoneCount / 8 >= zoneCount.getIndZoneCount()) {
           sendMessage(MicropolisMessage.NEED_IND);
         }
         break;
@@ -2106,9 +2100,9 @@ public class Micropolis {
         }
         break;
       case 32:
-        int tm = unpoweredZoneCount + poweredZoneCount;
+        int tm = zoneCount.getTotalUnpoweredAndPoweredZoneCount();
         if (tm != 0) {
-          if ((double) poweredZoneCount / tm < 0.7) {
+          if ((double) zoneCount.getPoweredZoneCount() / tm < 0.7) {
             sendMessage(MicropolisMessage.BLACKOUTS);
           }
         }
@@ -2208,13 +2202,6 @@ public class Micropolis {
     return indValve;
   }
 
-  public void setGameLevel(int newLevel) {
-    assert GameLevel.isValid(newLevel);
-
-    gameLevel = newLevel;
-    fireOptionsChanged();
-  }
-
   public void setFunds(int totalFunds) {
     budget.setTotalFunds(totalFunds);
   }
@@ -2277,6 +2264,13 @@ public class Micropolis {
 
   public int getGameLevel() {
     return gameLevel;
+  }
+
+  public void setGameLevel(int newLevel) {
+    assert GameLevel.isValid(newLevel);
+
+    gameLevel = newLevel;
+    fireOptionsChanged();
   }
 
   public int getCenterMassX() {
@@ -2343,22 +2337,6 @@ public class Micropolis {
     return comRate;
   }
 
-  public int getPoweredZoneCount() {
-    return poweredZoneCount;
-  }
-
-  public void setPoweredZoneCount(int poweredZoneCount) {
-    this.poweredZoneCount = poweredZoneCount;
-  }
-
-  public int getUnpoweredZoneCount() {
-    return unpoweredZoneCount;
-  }
-
-  public void setUnpoweredZoneCount(int unpoweredZoneCount) {
-    this.unpoweredZoneCount = unpoweredZoneCount;
-  }
-
   public int getRoadTotal() {
     return roadTotal;
   }
@@ -2381,30 +2359,6 @@ public class Micropolis {
 
   public void setFirePop(int firePop) {
     this.firePop = firePop;
-  }
-
-  public int getResZoneCount() {
-    return resZoneCount;
-  }
-
-  public void setResZoneCount(int resZoneCount) {
-    this.resZoneCount = resZoneCount;
-  }
-
-  public int getComZoneCount() {
-    return comZoneCount;
-  }
-
-  public void setComZoneCount(int comZoneCount) {
-    this.comZoneCount = comZoneCount;
-  }
-
-  public int getIndZoneCount() {
-    return indZoneCount;
-  }
-
-  public void setIndZoneCount(int indZoneCount) {
-    this.indZoneCount = indZoneCount;
   }
 
   public int getResPop() {
@@ -2601,5 +2555,13 @@ public class Micropolis {
 
   public List<CityLocation> getPowerPlants() {
     return powerPlants;
+  }
+
+  public ZoneCount getZoneCount() {
+    return zoneCount;
+  }
+
+  public void setZoneCount(ZoneCount zoneCount) {
+    this.zoneCount = zoneCount;
   }
 }

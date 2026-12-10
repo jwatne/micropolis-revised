@@ -44,6 +44,7 @@ import static micropolisj.engine.TileConstants.isZoneCenter;
 import static micropolisj.engine.TileConstants.residentialZonePop;
 
 import java.util.Objects;
+import micropolisj.model.ZoneCount;
 
 /**
  * Process individual tiles of the map for each cycle. In each sim cycle each tile will get
@@ -117,11 +118,12 @@ class MapScanner extends TileBehavior {
 
   private boolean checkZonePower() {
     boolean zonePwrFlag = setZonePower();
+    final ZoneCount zoneCount = getCity().getZoneCount();
 
     if (zonePwrFlag) {
-      getCity().setPoweredZoneCount(getCity().getPoweredZoneCount() + 1);
+      zoneCount.setPoweredZoneCount(zoneCount.getPoweredZoneCount() + 1);
     } else {
-      getCity().setUnpoweredZoneCount(getCity().getUnpoweredZoneCount() + 1);
+      zoneCount.setUnpoweredZoneCount(zoneCount.getUnpoweredZoneCount() + 1);
     }
 
     return zonePwrFlag;
@@ -374,7 +376,7 @@ class MapScanner extends TileBehavior {
 
           if (isAnimated(thCh)) continue;
 
-          if (!isIndestructible(thCh)) { // not rubble, radiactive, on fire or flooded
+          if (!isIndestructible(thCh)) { // not rubble, radioactive, on fire or flooded
 
             getCity().setTile(xx, yy, (char) zoneBase);
           }
@@ -386,7 +388,8 @@ class MapScanner extends TileBehavior {
   /** Called when the current tile is the key tile of a commercial zone. */
   private void doCommercial() {
     boolean powerOn = checkZonePower();
-    getCity().setComZoneCount(getCity().getComZoneCount() + 1);
+    final ZoneCount zoneCount = getCity().getZoneCount();
+    zoneCount.setComZoneCount(zoneCount.getComZoneCount() + 1);
 
     int tpop = commercialZonePop(getTile());
     getCity().setComPop(getCity().getComPop() + tpop);
@@ -424,7 +427,8 @@ class MapScanner extends TileBehavior {
   /** Called when the current tile is the key tile of an industrial zone. */
   private void doIndustrial() {
     boolean powerOn = checkZonePower();
-    getCity().setIndZoneCount(getCity().getIndZoneCount() + 1);
+    final ZoneCount zoneCount = getCity().getZoneCount();
+    zoneCount.setIndZoneCount(zoneCount.getIndZoneCount() + 1);
 
     int tpop = industrialZonePop(getTile());
     getCity().setIndPop(getCity().getIndPop() + tpop);
@@ -459,7 +463,8 @@ class MapScanner extends TileBehavior {
   /** Called when the current tile is the key tile of a residential zone. */
   private void doResidential() {
     boolean powerOn = checkZonePower();
-    getCity().setResZoneCount(getCity().getResZoneCount() + 1);
+    final ZoneCount zoneCount = getCity().getZoneCount();
+    zoneCount.setResZoneCount(zoneCount.getResZoneCount() + 1);
 
     int tpop; // population of this zone
     tpop =

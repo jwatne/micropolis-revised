@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Random;
+import micropolisj.model.ZoneCount;
 
 /** Contains the code for performing a city evaluation. */
 public class CityEval {
@@ -251,9 +252,10 @@ public class CityEval {
     z *= sm;
     z -= getFire();
     z -= engine.getCityTax();
+    final ZoneCount zoneCount = engine.getZoneCount();
 
-    int tm = engine.getUnpoweredZoneCount() + engine.getPoweredZoneCount();
-    sm = tm != 0 ? (double) engine.getPoweredZoneCount() / tm : 1.0;
+    int tm = zoneCount.getUnpoweredZoneCount() + zoneCount.getPoweredZoneCount();
+    sm = tm != 0 ? (double) zoneCount.getPoweredZoneCount() / tm : 1.0;
     z *= sm;
 
     z = clamp(z);

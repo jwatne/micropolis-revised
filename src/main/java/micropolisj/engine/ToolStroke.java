@@ -8,8 +8,6 @@
 
 package micropolisj.engine;
 
-import java.util.Objects;
-
 import static micropolisj.engine.TileConstants.COMCLR;
 import static micropolisj.engine.TileConstants.DIRT;
 import static micropolisj.engine.TileConstants.FOUNTAIN;
@@ -38,6 +36,8 @@ import static micropolisj.engine.TileConstants.wireConnectsEast;
 import static micropolisj.engine.TileConstants.wireConnectsNorth;
 import static micropolisj.engine.TileConstants.wireConnectsSouth;
 import static micropolisj.engine.TileConstants.wireConnectsWest;
+
+import java.util.Objects;
 
 public class ToolStroke {
   private final Micropolis city;
