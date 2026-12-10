@@ -2561,7 +2561,4 @@ public class Micropolis {
     return zoneCount;
   }
 
-  public void setZoneCount(ZoneCount zoneCount) {
-    this.zoneCount = zoneCount;
-  }
 }
