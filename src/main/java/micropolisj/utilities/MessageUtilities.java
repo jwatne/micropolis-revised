@@ -28,121 +28,75 @@ public class MessageUtilities {
     final int fireStationCount = micropolis.getFireStationCount();
     final int policeCount = micropolis.getPoliceCount();
     final int roadEffect = micropolis.getRoadEffect();
-
     int z = cityTime % 64;
 
-    switch (z) {
-      case 1:
-        if (totalZoneCount / 4 >= zoneCount.getResZoneCount()) {
-          sendMessage(MicropolisMessage.NEED_RES, micropolis);
-        }
-        break;
-      case 5:
-        if (totalZoneCount / 8 >= zoneCount.getComZoneCount()) {
-          sendMessage(MicropolisMessage.NEED_COM, micropolis);
-        }
-        break;
-      case 10:
-        if (totalZoneCount / 8 >= zoneCount.getIndZoneCount()) {
-          sendMessage(MicropolisMessage.NEED_IND, micropolis);
-        }
-        break;
-      case 14:
-        if (totalZoneCount > 10 && totalZoneCount * 2 > roadTotal) {
-          sendMessage(MicropolisMessage.NEED_ROADS, micropolis);
-        }
-        break;
-      case 18:
-        if (totalZoneCount > 50 && totalZoneCount > railTotal) {
-          sendMessage(MicropolisMessage.NEED_RAILS, micropolis);
-        }
-        break;
-      case 22:
-        if (totalZoneCount > 10 && powerCount == 0) {
-          sendMessage(MicropolisMessage.NEED_POWER, micropolis);
-        }
-        break;
-      case 26:
-        micropolis.setResCap(resPop > 500 && micropolis.getFireStationCount() == 0);
-
-        if (micropolis.isResCap()) {
-          sendMessage(MicropolisMessage.NEED_STADIUM, micropolis);
-        }
-        break;
-      case 28:
-        micropolis.setIndCap(indPop > 70 && micropolis.getSeaportCount() == 0);
-
-        if (micropolis.isIndCap()) {
-          sendMessage(MicropolisMessage.NEED_SEAPORT, micropolis);
-        }
-
-        break;
-      case 30:
-        micropolis.setComCap(comPop > 100 && micropolis.getAirportCount() == 0);
-
-        if (micropolis.isComCap()) {
-          sendMessage(MicropolisMessage.NEED_AIRPORT, micropolis);
-        }
-        break;
-      case 32:
-        int tm = zoneCount.getTotalUnpoweredAndPoweredZoneCount();
-        if (tm != 0) {
-          if ((double) zoneCount.getPoweredZoneCount() / tm < 0.7) {
-            sendMessage(MicropolisMessage.BLACKOUTS, micropolis);
+    MicropolisMessage message =
+        switch (z) {
+          case 1 ->
+              getMessageForPopulation(
+                  totalZoneCount / 4, zoneCount.getResZoneCount(), MicropolisMessage.NEED_RES);
+          case 5 ->
+              getMessageForPopulation(
+                  totalZoneCount / 8, zoneCount.getComZoneCount(), MicropolisMessage.NEED_COM);
+          case 10 ->
+              getMessageForPopulation(
+                  totalZoneCount / 8, zoneCount.getIndZoneCount(), MicropolisMessage.NEED_IND);
+          case 14 ->
+              totalZoneCount > 10 && totalZoneCount * 2 > roadTotal
+                  ? MicropolisMessage.NEED_ROADS
+                  : null;
+          case 18 ->
+              totalZoneCount > 50 && totalZoneCount > railTotal
+                  ? MicropolisMessage.NEED_RAILS
+                  : null;
+          case 22 -> totalZoneCount > 10 && powerCount == 0 ? MicropolisMessage.NEED_POWER : null;
+          case 26 -> {
+            micropolis.setResCap(resPop > 500 && micropolis.getStadiumCount() == 0);
+            yield micropolis.isResCap() ? MicropolisMessage.NEED_STADIUM : null;
           }
-        }
-        break;
-      case 35:
-        if (micropolis.getPollutionAverage() > 60) { // consider changing threshold to 80
-          sendMessage(MicropolisMessage.HIGH_POLLUTION, micropolis);
-        }
+          case 28 -> {
+            micropolis.setIndCap(indPop > 70 && micropolis.getSeaportCount() == 0);
+            yield micropolis.isIndCap() ? MicropolisMessage.NEED_SEAPORT : null;
+          }
+          case 30 -> {
+            micropolis.setComCap(comPop > 100 && micropolis.getAirportCount() == 0);
+            yield micropolis.isComCap() ? MicropolisMessage.NEED_AIRPORT : null;
+          }
+          case 32 -> {
+            int tm = zoneCount.getTotalUnpoweredAndPoweredZoneCount();
+            yield tm != 0 && (double) zoneCount.getPoweredZoneCount() / tm < 0.7
+                ? MicropolisMessage.BLACKOUTS
+                : null;
+          }
+          case 35 ->
+              micropolis.getPollutionAverage() > 60 // consider changing threshold to 80
+                  ? MicropolisMessage.HIGH_POLLUTION
+                  : null;
+          case 42 -> micropolis.getCrimeAverage() > 100 ? MicropolisMessage.HIGH_CRIME : null;
+          case 45 ->
+              totalPop > 60 && fireStationCount == 0 ? MicropolisMessage.NEED_FIRESTATION : null;
+          case 48 -> totalPop > 60 && policeCount == 0 ? MicropolisMessage.NEED_POLICE : null;
+          case 51 -> micropolis.getCityTax() > 12 ? MicropolisMessage.HIGH_TAXES : null;
+          case 54 ->
+              roadEffect < 20 && roadTotal > 30 ? MicropolisMessage.ROADS_NEED_FUNDING : null;
+          case 57 ->
+              micropolis.getFireEffect() < 700 && totalPop > 20
+                  ? MicropolisMessage.FIRE_NEED_FUNDING
+                  : null;
+          case 60 ->
+              micropolis.getPoliceEffect() < 700 && totalPop > 20
+                  ? MicropolisMessage.POLICE_NEED_FUNDING
+                  : null;
+          case 63 -> micropolis.getTrafficAverage() > 60 ? MicropolisMessage.HIGH_TRAFFIC : null;
+          default -> null;
+        };
 
-        break;
-      case 42:
-        if (micropolis.getCrimeAverage() > 100) {
-          sendMessage(MicropolisMessage.HIGH_CRIME, micropolis);
-        }
+    sendMessage(message, micropolis);
+  }
 
-        break;
-      case 45:
-        if (totalPop > 60 && fireStationCount == 0) {
-          sendMessage(MicropolisMessage.NEED_FIRESTATION, micropolis);
-        }
-        break;
-      case 48:
-        if (totalPop > 60 && policeCount == 0) {
-          sendMessage(MicropolisMessage.NEED_POLICE, micropolis);
-        }
-        break;
-      case 51:
-        if (micropolis.getCityTax() > 12) {
-          sendMessage(MicropolisMessage.HIGH_TAXES, micropolis);
-        }
-
-        break;
-      case 54:
-        if (roadEffect < 20 && roadTotal > 30) {
-          sendMessage(MicropolisMessage.ROADS_NEED_FUNDING, micropolis);
-        }
-        break;
-      case 57:
-        if (micropolis.getFireEffect() < 700 && totalPop > 20) {
-          sendMessage(MicropolisMessage.FIRE_NEED_FUNDING, micropolis);
-        }
-        break;
-      case 60:
-        if (micropolis.getPoliceEffect() < 700 && totalPop > 20) {
-          sendMessage(MicropolisMessage.POLICE_NEED_FUNDING, micropolis);
-        }
-        break;
-      case 63:
-        if (micropolis.getTrafficAverage() > 60) {
-          sendMessage(MicropolisMessage.HIGH_TRAFFIC, micropolis);
-        }
-        break;
-      default:
-        // nothing
-    }
+  private static MicropolisMessage getMessageForPopulation(
+      int zoneCountFraction, int zoneCountChecked, MicropolisMessage micropolisMessage) {
+    return zoneCountFraction >= zoneCountChecked ? micropolisMessage : null;
   }
 
   private static void checkGrowth(final Micropolis micropolis) {
@@ -156,19 +110,7 @@ public class MessageUtilities {
       int newPop = (resPop + comPop * 8 + indPop * 8) * 20;
 
       if (cityPopulation != 0) {
-        MicropolisMessage z = null;
-
-        if (cityPopulation < 500000 && newPop >= 500000) {
-          z = MicropolisMessage.POP_500K_REACHED;
-        } else if (cityPopulation < 100000 && newPop >= 100000) {
-          z = MicropolisMessage.POP_100K_REACHED;
-        } else if (cityPopulation < 50000 && newPop >= 50000) {
-          z = MicropolisMessage.POP_50K_REACHED;
-        } else if (cityPopulation < 10000 && newPop >= 10000) {
-          z = MicropolisMessage.POP_10K_REACHED;
-        } else if (cityPopulation < 2000 && newPop >= 2000) {
-          z = MicropolisMessage.POP_2K_REACHED;
-        }
+        MicropolisMessage z = getPopulationLevelMessage(cityPopulation, newPop);
 
         if (z != null) {
           sendMessage(z, micropolis);
@@ -179,12 +121,32 @@ public class MessageUtilities {
     }
   }
 
+  private static MicropolisMessage getPopulationLevelMessage(int cityPopulation, int newPop) {
+    MicropolisMessage z = null;
+
+    if (cityPopulation < 500000 && newPop >= 500000) {
+      z = MicropolisMessage.POP_500K_REACHED;
+    } else if (cityPopulation < 100000 && newPop >= 100000) {
+      z = MicropolisMessage.POP_100K_REACHED;
+    } else if (cityPopulation < 50000 && newPop >= 50000) {
+      z = MicropolisMessage.POP_50K_REACHED;
+    } else if (cityPopulation < 10000 && newPop >= 10000) {
+      z = MicropolisMessage.POP_10K_REACHED;
+    } else if (cityPopulation < 2000 && newPop >= 2000) {
+      z = MicropolisMessage.POP_2K_REACHED;
+    }
+    return z;
+  }
+
   public static void sendMessage(final MicropolisMessage message, final Micropolis micropolis) {
-    fireCityMessage(message, null, micropolis);
+    if (message != null) {
+      fireCityMessage(message, null, micropolis);
+    }
   }
 
   public static void fireCityMessage(
       final MicropolisMessage message, final CityLocation loc, final Micropolis micropolis) {
+
     for (CityListener l : micropolis.getCityListeners()) {
       l.cityMessage(message, loc);
     }
