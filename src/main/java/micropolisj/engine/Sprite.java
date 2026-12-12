@@ -17,6 +17,8 @@ import static micropolisj.engine.TileConstants.isBridge;
 import static micropolisj.engine.TileConstants.isCombustible;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 
+import micropolisj.utilities.MessageUtilities;
+
 /**
  * Represents a mobile entity on the city map, such as a tornado or a train. There can be any number
  * present in a city, and each one gets a chance to act on every tick of the simulation.
@@ -128,17 +130,17 @@ public abstract class Sprite {
 
     switch (kind) {
       case AIR:
-        city.sendMessageAt(MicropolisMessage.PLANECRASH_REPORT, xpos, ypos);
+        MessageUtilities.sendMessageAt(MicropolisMessage.PLANECRASH_REPORT, xpos, ypos, city);
         break;
       case SHI:
-        city.sendMessageAt(MicropolisMessage.SHIPWRECK_REPORT, xpos, ypos);
+        MessageUtilities.sendMessageAt(MicropolisMessage.SHIPWRECK_REPORT, xpos, ypos, city);
         break;
       case TRA:
       case BUS:
-        city.sendMessageAt(MicropolisMessage.TRAIN_CRASH_REPORT, xpos, ypos);
+        MessageUtilities.sendMessageAt(MicropolisMessage.TRAIN_CRASH_REPORT, xpos, ypos, city);
         break;
       case COP:
-        city.sendMessageAt(MicropolisMessage.COPTER_CRASH_REPORT, xpos, ypos);
+        MessageUtilities.sendMessageAt(MicropolisMessage.COPTER_CRASH_REPORT, xpos, ypos, city);
         break;
     }
 

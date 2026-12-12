@@ -13,6 +13,8 @@ import static micropolisj.engine.TileConstants.FIRE;
 import static micropolisj.engine.TileConstants.isCombustible;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 
+import micropolisj.utilities.MessageUtilities;
+
 /**
  * Implements an explosion. An explosion occurs when certain sprites collide, or when a zone is
  * demolished by fire.
@@ -31,11 +33,15 @@ public class ExplosionSprite extends Sprite {
 
   @Override
   public void moveImpl() {
-    if (getCity().getAcycle() % 2 == 0) {
+    final Micropolis city = getCity();
+
+    if (city.getAcycle() % 2 == 0) {
       if (getFrame() == 1) {
-        getCity().makeSound(getX() / 16, getY() / 16, Sound.EXPLOSION_HIGH);
-        getCity().sendMessageAt(MicropolisMessage.EXPLOSION_REPORT, getX() / 16, getY() / 16);
+        city.makeSound(getX() / 16, getY() / 16, Sound.EXPLOSION_HIGH);
+        MessageUtilities.sendMessageAt(
+            MicropolisMessage.EXPLOSION_REPORT, getX() / 16, getY() / 16, city);
       }
+
       setFrame(getFrame() + 1);
     }
 

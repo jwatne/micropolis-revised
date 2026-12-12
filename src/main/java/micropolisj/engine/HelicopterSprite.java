@@ -8,6 +8,8 @@
 
 package micropolisj.engine;
 
+import micropolisj.utilities.MessageUtilities;
+
 /**
  * Implements the helicopter. The helicopter appears if the city contains an airport. It usually
  * flies to the location in the city with the highest traffic density, but sometimes flies to other
@@ -54,21 +56,18 @@ public class HelicopterSprite extends Sprite {
       count--;
     }
 
+    final Micropolis city = getCity();
+
     if (count == 0) {
-
       // attract copter to monster and tornado so it blows up more often
-      if (getCity().hasSprite(SpriteKind.GOD)) {
-
-        MonsterSprite monster = (MonsterSprite) getCity().getSprite(SpriteKind.GOD);
+      if (city.hasSprite(SpriteKind.GOD)) {
+        MonsterSprite monster = (MonsterSprite) city.getSprite(SpriteKind.GOD);
         destX = monster.getX();
         destY = monster.getY();
-
-      } else if (getCity().hasSprite(SpriteKind.TOR)) {
-
-        TornadoSprite tornado = (TornadoSprite) getCity().getSprite(SpriteKind.TOR);
+      } else if (city.hasSprite(SpriteKind.TOR)) {
+        TornadoSprite tornado = (TornadoSprite) city.getSprite(SpriteKind.TOR);
         destX = tornado.getX();
         destY = tornado.getY();
-
       } else {
         destX = origX;
         destY = origY;
@@ -81,19 +80,19 @@ public class HelicopterSprite extends Sprite {
       }
     }
 
-    if (getCity().getAcycle() % SOUND_FREQ == 0) {
+    if (city.getAcycle() % SOUND_FREQ == 0) {
       // send report, if hovering over high traffic area
       int xpos = getX() / 16;
       int ypos = getY() / 16;
 
-      if (getCity().getTrafficDensity(xpos, ypos) > 170 && getCity().getRandom().nextInt(8) == 0) {
-        getCity().sendMessageAt(MicropolisMessage.HEAVY_TRAFFIC_REPORT, xpos, ypos);
-        getCity().makeSound(xpos, ypos, Sound.HEAVYTRAFFIC);
+      if (city.getTrafficDensity(xpos, ypos) > 170 && city.getRandom().nextInt(8) == 0) {
+        MessageUtilities.sendMessageAt(MicropolisMessage.HEAVY_TRAFFIC_REPORT, xpos, ypos, city);
+        city.makeSound(xpos, ypos, Sound.HEAVYTRAFFIC);
       }
     }
 
     int z = getFrame();
-    if (getCity().getAcycle() % 3 == 0) {
+    if (city.getAcycle() % 3 == 0) {
       int d = getDir(getX(), getY(), destX, destY);
       z = turnTo(z, d);
       setFrame(z);
