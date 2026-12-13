@@ -57,7 +57,7 @@ public class CityEval {
   }
 
   /** Perform an evaluation. */
-  void cityEvaluation() {
+  public void cityEvaluation() {
     if (engine.getTotalPop() == 0) {
       evalInit();
     } else {

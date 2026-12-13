@@ -29,15 +29,12 @@ import static micropolisj.engine.TileConstants.RIVER;
 import static micropolisj.engine.TileConstants.RUBBLE;
 import static micropolisj.engine.TileConstants.commercialZonePop;
 import static micropolisj.engine.TileConstants.getDescriptionNumber;
-import static micropolisj.engine.TileConstants.getPollutionValue;
-import static micropolisj.engine.TileConstants.getTileBehavior;
 import static micropolisj.engine.TileConstants.getZoneSizeFor;
 import static micropolisj.engine.TileConstants.industrialZonePop;
 import static micropolisj.engine.TileConstants.isAnimated;
 import static micropolisj.engine.TileConstants.isArsonable;
 import static micropolisj.engine.TileConstants.isCombustible;
 import static micropolisj.engine.TileConstants.isConductive;
-import static micropolisj.engine.TileConstants.isConstructed;
 import static micropolisj.engine.TileConstants.isFloodable;
 import static micropolisj.engine.TileConstants.isRiverEdge;
 import static micropolisj.engine.TileConstants.isVulnerable;
@@ -56,6 +53,7 @@ import java.io.OutputStream;
 import java.util.*;
 import micropolisj.model.ZoneCount;
 import micropolisj.utilities.MessageUtilities;
+import micropolisj.utilities.Simulator;
 
 /**
  * The main simulation engine for Micropolis. The front-end should call animate() periodically to
@@ -63,19 +61,14 @@ import micropolisj.utilities.MessageUtilities;
  */
 public class Micropolis {
   public static final int CENSUSRATE = 4;
+  public static final int TAXFREQ = 48;
   static final Random DEFAULT_PRNG = new Random();
   private static final int NORTH_EDGE = 5;
   private static final int EAST_EDGE = 7;
   private static final int SOUTH_EDGE = 1;
   private static final int DEFAULT_WIDTH = 120;
-
   // half-size arrays
   private static final int DEFAULT_HEIGHT = 100;
-  private static final int TAXFREQ = 48;
-  private static final int[] TaxTable = {
-    200, 150, 120, 100, 80, 50, 30, 0, -10, -40, -100, -150, -200, -250, -300, -350, -400, -450,
-    -500, -550, -600
-  };
 
   /** Road/rail maintenance cost multiplier, for various difficulty settings. */
   private static final double[] RLevels = {0.7, 0.9, 1.2};
@@ -228,7 +221,7 @@ public class Micropolis {
     return false;
   }
 
-  private static int[][] doSmooth(int[][] tem) {
+  public static int[][] doSmooth(int[][] tem) {
     int h = tem.length;
     int w = tem[0].length;
     int[][] tem2 = new int[h][w];
@@ -249,7 +242,7 @@ public class Micropolis {
     return tem2;
   }
 
-  private static int[][] smoothFirePoliceMap(int[][] omap) {
+  public static int[][] smoothFirePoliceMap(int[][] omap) {
     int smX = omap[0].length;
     int smY = omap.length;
     int[][] nmap = new int[smY][smX];
@@ -275,7 +268,7 @@ public class Micropolis {
     return nmap;
   }
 
-  private static int[][] smoothTerrain(int[][] qtem) {
+  public static int[][] smoothTerrain(int[][] qtem) {
     int qwx = qtem[0].length;
     int qwy = qtem.length;
 
@@ -343,19 +336,13 @@ public class Micropolis {
     centerMassY = hY;
   }
 
-  private void fireCensusChanged() {
-    for (CityListener l : cityListeners) {
-      l.censusChanged();
-    }
-  }
-
   private void fireCitySound(Sound sound, CityLocation loc) {
     for (CityListener l : cityListeners) {
       l.citySound(sound, loc);
     }
   }
 
-  private void fireDemandChanged() {
+  public void fireDemandChanged() {
     for (CityListener l : cityListeners) {
       l.demandChanged();
     }
@@ -379,7 +366,7 @@ public class Micropolis {
     }
   }
 
-  private void fireMapOverlayDataChanged() {
+  public void fireMapOverlayDataChanged() {
     for (MapListener l : mapListeners) {
       l.mapOverlayDataChanged();
     }
@@ -431,6 +418,58 @@ public class Micropolis {
 
   public void removeMapListener(MapListener l) {
     mapListeners.remove(l);
+  }
+
+  public int getScycle() {
+    return scycle;
+  }
+
+  public void setScycle(final int scycle) {
+    this.scycle = scycle;
+  }
+
+  public Map<String, TileBehavior> getTileBehaviors() {
+    return tileBehaviors;
+  }
+
+  public int[][] getTerrainMem() {
+    return terrainMem;
+  }
+
+  public void setTerrainMem(final int[][] terrainMem) {
+    this.terrainMem = terrainMem;
+  }
+
+  public boolean isNoDisasters() {
+    return noDisasters;
+  }
+
+  public int getFcycle() {
+    return fcycle;
+  }
+
+  public void setFcycle(final int fcycle) {
+    this.fcycle = fcycle;
+  }
+
+  public void setPoliceMap(final int[][] policeMap) {
+    this.policeMap = policeMap;
+  }
+
+  public int getTaxEffect() {
+    return taxEffect;
+  }
+
+  public void setTaxEffect(final int taxEffect) {
+    this.taxEffect = taxEffect;
+  }
+
+  public int getCashFlow() {
+    return cashFlow;
+  }
+
+  public void setCashFlow(final int cashFlow) {
+    this.cashFlow = cashFlow;
   }
 
   public Collection<CityListener> getCityListeners() {
@@ -493,12 +532,7 @@ public class Micropolis {
         && (acycle + 1) % 2 == 0;
   }
 
-  private void step() {
-    fcycle = (fcycle + 1) % 1024;
-    simulate(fcycle % 16);
-  }
-
-  private void clearCensus() {
+  public void clearCensus() {
     zoneCount.clearCensus();
     firePop = 0;
     roadTotal = 0;
@@ -525,111 +559,6 @@ public class Micropolis {
     }
   }
 
-  private void simulate(int mod16) {
-    int band = getWidth() / 8;
-
-    switch (mod16) {
-      case 0:
-        scycle = (scycle + 1) % 1024;
-        cityTime++;
-        if (scycle % 2 == 0) {
-          setValves();
-        }
-        clearCensus();
-        break;
-
-      case 1:
-        mapScan(0, band);
-        break;
-
-      case 2:
-        mapScan(band, 2 * band);
-        break;
-
-      case 3:
-        mapScan(2 * band, 3 * band);
-        break;
-
-      case 4:
-        mapScan(3 * band, 4 * band);
-        break;
-
-      case 5:
-        mapScan(4 * band, 5 * band);
-        break;
-
-      case 6:
-        mapScan(5 * band, 6 * band);
-        break;
-
-      case 7:
-        mapScan(6 * band, 7 * band);
-        break;
-
-      case 8:
-        mapScan(7 * band, getWidth());
-        break;
-
-      case 9:
-        if (cityTime % CENSUSRATE == 0) {
-          takeCensus();
-
-          if (cityTime % (CENSUSRATE * 12) == 0) {
-            takeCensus2();
-          }
-
-          fireCensusChanged();
-        }
-
-        collectTaxPartial();
-
-        if (cityTime % TAXFREQ == 0) {
-          collectTax();
-          evaluation.cityEvaluation();
-        }
-        break;
-
-      case 10:
-        if (scycle % 5 == 0) { // every ~10 weeks
-          decROGMem();
-        }
-        decTrafficMem();
-        fireMapOverlayDataChanged(); // TDMAP
-        fireMapOverlayDataChanged(); // RDMAP
-        fireMapOverlayDataChanged(); // ALMAP
-        fireMapOverlayDataChanged(); // REMAP
-        fireMapOverlayDataChanged(); // COMAP
-        fireMapOverlayDataChanged(); // INMAP
-        MessageUtilities.doMessages(this);
-        break;
-
-      case 11:
-        powerScan();
-        fireMapOverlayDataChanged();
-        break;
-
-      case 12:
-        ptlScan();
-        break;
-
-      case 13:
-        crimeScan();
-        break;
-
-      case 14:
-        popDenScan();
-        break;
-
-      case 15:
-        fireAnalysis();
-        doDisasters();
-        break;
-
-      default:
-        throw new RuntimeException("unreachable");
-    }
-  }
-
   private int computePopDen(int x, int y, char tile) {
     if (tile == RESCLR) return doFreePop(x, y);
 
@@ -646,7 +575,7 @@ public class Micropolis {
     popDenScan();
   }
 
-  private void popDenScan() {
+  public void popDenScan() {
     int xtot = 0;
     int ytot = 0;
     int zoneCount = 0;
@@ -704,129 +633,6 @@ public class Micropolis {
     }
   }
 
-  // tends to empty RateOGMem[][]
-  private void decROGMem() {
-    for (int y = 0; y < rateOGMem.length; y++) {
-      for (int x = 0; x < rateOGMem[y].length; x++) {
-        int z = rateOGMem[y][x];
-        if (z == 0) continue;
-
-        if (z > 0) {
-          rateOGMem[y][x]--;
-          if (z > 200) {
-            rateOGMem[y][x] = 200; // prevent overflow?
-          }
-          continue;
-        }
-
-        rateOGMem[y][x]++;
-        if (z < -200) {
-          rateOGMem[y][x] = -200;
-        }
-      }
-    }
-  }
-
-  // tends to empty trfDensity
-  private void decTrafficMem() {
-    for (int y = 0; y < trfDensity.length; y++) {
-      for (int x = 0; x < trfDensity[y].length; x++) {
-        int z = trfDensity[y][x];
-        if (z != 0) {
-          if (z > 200) trfDensity[y][x] = z - 34;
-          else if (z > 24) trfDensity[y][x] = z - 24;
-          else trfDensity[y][x] = 0;
-        }
-      }
-    }
-  }
-
-  private void crimeScan() {
-    policeMap = smoothFirePoliceMap(policeMap);
-    policeMap = smoothFirePoliceMap(policeMap);
-    policeMap = smoothFirePoliceMap(policeMap);
-
-    for (int sy = 0; sy < policeMap.length; sy++) {
-      System.arraycopy(policeMap[sy], 0, policeMapEffect[sy], 0, policeMap[sy].length);
-    }
-
-    int count = 0;
-    int sum = 0;
-    int cmax = 0;
-    for (int hy = 0; hy < landValueMem.length; hy++) {
-      for (int hx = 0; hx < landValueMem[hy].length; hx++) {
-        int val = landValueMem[hy][hx];
-        if (val == 0) {
-          crimeMem[hy][hx] = 0;
-        } else {
-          count++;
-          int z = 128 - val + popDensity[hy][hx];
-          z = Math.min(300, z);
-          z -= policeMap[hy / 4][hx / 4];
-          z = Math.min(250, z);
-          z = Math.max(0, z);
-          crimeMem[hy][hx] = z;
-
-          sum += z;
-          if (z > cmax || z == cmax && random.nextInt(4) == 0) {
-            cmax = z;
-          }
-        }
-      }
-    }
-
-    crimeAverage = count != 0 ? sum / count : 0;
-
-    fireMapOverlayDataChanged();
-  }
-
-  private void doDisasters() {
-    if (floodCnt > 0) {
-      floodCnt--;
-    }
-
-    int[] disChance = {480, 240, 60};
-    if (noDisasters) return;
-
-    if (random.nextInt(disChance[gameLevel] + 1) != 0) return;
-
-    switch (random.nextInt(9)) {
-      case 0:
-      case 1:
-        setFire();
-        break;
-      case 2:
-      case 3:
-        makeFlood();
-        break;
-      case 4:
-        break;
-      case 5:
-        makeTornado();
-        break;
-      case 6:
-        makeEarthquake();
-        break;
-      case 7:
-      case 8:
-        if (pollutionAverage > 60) {
-          makeMonster();
-        }
-        break;
-    }
-  }
-
-  private void fireAnalysis() {
-    fireStMap = smoothFirePoliceMap(fireStMap);
-    fireStMap = smoothFirePoliceMap(fireStMap);
-    fireStMap = smoothFirePoliceMap(fireStMap);
-    for (int sy = 0; sy < fireStMap.length; sy++) {
-      System.arraycopy(fireStMap[sy], 0, fireRate[sy], 0, fireStMap[sy].length);
-    }
-
-    fireMapOverlayDataChanged();
-  }
-
   private boolean testForCond(CityLocation loc, int dir) {
     int xsave = loc.getX();
     int ysave = loc.getY();
@@ -870,55 +676,6 @@ public class Micropolis {
     return false;
   }
 
-  private void powerScan() {
-    // clear powerMap
-    for (boolean[] bb : powerMap) {
-      Arrays.fill(bb, false);
-    }
-
-    //
-    // Note: brownouts are based on total number of power plants, not the number
-    // of power plants connected to your city.
-    //
-
-    int maxPower = coalCount * 700 + nuclearCount * 2000;
-    int numPower = 0;
-
-    // This is kind of odd algorithm, but I haven't the heart to rewrite it at
-    // this time.
-
-    while (!powerPlants.isEmpty()) {
-      CityLocation loc = powerPlants.pop();
-
-      int aDir = 4;
-      int conNum;
-
-      do {
-        if (++numPower > maxPower) {
-          // trigger notification
-          MessageUtilities.sendMessage(MicropolisMessage.BROWNOUTS_REPORT, this);
-          return;
-        }
-
-        movePowerLocation(loc, aDir);
-        powerMap[loc.getY()][loc.getX()] = true;
-
-        conNum = 0;
-        int dir = 0;
-        while (dir < 4 && conNum < 2) {
-          if (testForCond(loc, dir)) {
-            conNum++;
-            aDir = dir;
-          }
-          dir++;
-        }
-        if (conNum > 1) {
-          powerPlants.add(new CityLocation(loc.getX(), loc.getY()));
-        }
-      } while (conNum != 0);
-    }
-  }
-
   /** Increase the traffic-density measurement at a particular spot. */
   void addTraffic(int mapX, int mapY) {
     int z = trfDensity[mapY / 2][mapX / 2];
@@ -941,6 +698,26 @@ public class Micropolis {
     trfDensity[mapY / 2][mapX / 2] = z;
   }
 
+  public int getCrimeRamp() {
+    return crimeRamp;
+  }
+
+  public void setCrimeRamp(final int crimeRamp) {
+    this.crimeRamp = crimeRamp;
+  }
+
+  public int getPolluteRamp() {
+    return polluteRamp;
+  }
+
+  public void setPolluteRamp(final int polluteRamp) {
+    this.polluteRamp = polluteRamp;
+  }
+
+  public int[][] getLandValueMem() {
+    return landValueMem;
+  }
+
   /** Accessor method for fireRate[]. */
   public int getFireStationCoverage(int xpos, int ypos) {
     return fireRate[ypos / 8][xpos / 8];
@@ -955,198 +732,13 @@ public class Micropolis {
     return testBounds(xpos, ypos) ? trfDensity[ypos / 2][xpos / 2] : 0;
   }
 
-  // power, terrain, land value
-  private void ptlScan() {
-    int qX = (getWidth() + 3) / 4;
-    int qY = (getHeight() + 3) / 4;
-    int[][] qtem = new int[qY][qX];
-
-    int landValueTotal = 0;
-    int landValueCount = 0;
-
-    int hwldx = (getWidth() + 1) / 2;
-    int hwldy = (getHeight() + 1) / 2;
-    int[][] tem = new int[hwldy][hwldx];
-    for (int x = 0; x < hwldx; x++) {
-      for (int y = 0; y < hwldy; y++) {
-        int plevel = 0;
-        int lvflag = 0;
-        int zx = 2 * x;
-        int zy = 2 * y;
-
-        for (int mx = zx; mx <= zx + 1; mx++) {
-          for (int my = zy; my <= zy + 1; my++) {
-            int tile = getTile(mx, my);
-            if (tile != DIRT) {
-              if (tile < RUBBLE) // natural land features
-              {
-                // inc terrainMem
-                qtem[y / 2][x / 2] += 15;
-                continue;
-              }
-              plevel += getPollutionValue(tile);
-              if (isConstructed(tile)) lvflag++;
-            }
-          }
-        }
-
-        if (plevel < 0) plevel = 250; // ?
-
-        if (plevel > 255) plevel = 255;
-
-        tem[y][x] = plevel;
-
-        if (lvflag == 0) {
-          landValueMem[y][x] = 0;
-        } else {
-          // land value equation
-
-          int dis = 34 - getDisCC(x, y);
-          dis *= 4;
-          dis += terrainMem[y / 2][x / 2];
-          dis -= pollutionMem[y][x];
-          if (crimeMem[y][x] > 190) {
-            dis -= 20;
-          }
-          if (dis > 250) dis = 250;
-          if (dis < 1) dis = 1;
-          landValueMem[y][x] = dis;
-          landValueTotal += dis;
-          landValueCount++;
-        }
-      }
-    }
-
-    landValueAverage = landValueCount != 0 ? landValueTotal / landValueCount : 0;
-
-    tem = doSmooth(tem);
-    tem = doSmooth(tem);
-
-    int pcount = 0;
-    int ptotal = 0;
-    int pmax = 0;
-    for (int x = 0; x < hwldx; x++) {
-      for (int y = 0; y < hwldy; y++) {
-        int z = tem[y][x];
-        pollutionMem[y][x] = z;
-
-        if (z != 0) {
-          pcount++;
-          ptotal += z;
-
-          if (z > pmax || z == pmax && random.nextInt(4) == 0) {
-            pmax = z;
-            pollutionMaxLocationX = 2 * x;
-            pollutionMaxLocationY = 2 * y;
-          }
-        }
-      }
-    }
-
-    pollutionAverage = pcount != 0 ? ptotal / pcount : 0;
-
-    terrainMem = smoothTerrain(qtem);
-
-    fireMapOverlayDataChanged(); // PLMAP
-    fireMapOverlayDataChanged(); // LVMAP
-  }
-
   public CityLocation getLocationOfMaxPollution() {
     return new CityLocation(pollutionMaxLocationX, pollutionMaxLocationY);
   }
 
-  private void setValves() {
-    double normResPop = resPop / 8.0;
-    totalPop = (int) (normResPop + comPop + indPop);
-
-    double employment;
-    employment = normResPop != 0.0 ? (history.getCom()[1] + history.getInd()[1]) / normResPop : 1;
-
-    double migration = normResPop * (employment - 1);
-    final double birthRate = 0.02;
-    double births = normResPop * birthRate;
-    double projectedResPop = normResPop + migration + births;
-
-    double temp = history.getCom()[1] + history.getInd()[1];
-    double laborBase;
-    laborBase = temp != 0.0 ? history.getRes()[1] / temp : 1;
-
-    // clamp laborBase to between 0.0 and 1.3
-    laborBase = Math.max(0.0, Math.min(1.3, laborBase));
-
-    double internalMarket = (normResPop + comPop + indPop) / 3.7;
-    double projectedComPop = internalMarket * laborBase;
-
-    int z = gameLevel;
-    temp = 1.0;
-    temp =
-        switch (z) {
-          case 0 -> 1.2;
-          case 1 -> 1.1;
-          case 2 -> 0.98;
-          default -> temp;
-        };
-
-    double projectedIndPop = indPop * laborBase * temp;
-    if (projectedIndPop < 5.0) projectedIndPop = 5.0;
-
-    double resRatio;
-    resRatio = normResPop != 0 ? projectedResPop / normResPop : 1.3;
-
-    double comRatio;
-    comRatio = comPop != 0 ? projectedComPop / comPop : projectedComPop;
-
-    double indRatio;
-    indRatio = indPop != 0 ? projectedIndPop / indPop : projectedIndPop;
-
-    if (resRatio > 2.0) resRatio = 2.0;
-
-    if (comRatio > 2.0) comRatio = 2.0;
-
-    if (indRatio > 2.0) indRatio = 2.0;
-
-    int z2 = taxEffect + gameLevel;
-    if (z2 > 20) z2 = 20;
-
-    resRatio = (resRatio - 1) * 600 + TaxTable[z2];
-    comRatio = (comRatio - 1) * 600 + TaxTable[z2];
-    indRatio = (indRatio - 1) * 600 + TaxTable[z2];
-
-    // ratios are velocity changes to valves
-    resValve += (int) resRatio;
-    comValve += (int) comRatio;
-    indValve += (int) indRatio;
-
-    if (resValve > 2000) resValve = 2000;
-    else if (resValve < -2000) resValve = -2000;
-
-    if (comValve > 1500) comValve = 1500;
-    else if (comValve < -1500) comValve = -1500;
-
-    if (indValve > 1500) indValve = 1500;
-    else if (indValve < -1500) indValve = -1500;
-
-    if (resCap && resValve > 0) {
-      // residents demand stadium
-      resValve = 0;
-    }
-
-    if (comCap && comValve > 0) {
-      // commerce demands airport
-      comValve = 0;
-    }
-
-    if (indCap && indValve > 0) {
-      // industry demands seaport
-      indValve = 0;
-    }
-
-    fireDemandChanged();
-  }
-
   // calculate Manhattan distance (in 2-units) from center of city
   // capped at 32
-  private int getDisCC(int x, int y) {
+  public int getDisCC(int x, int y) {
     assert x >= 0 && x <= getWidth() / 2;
     assert y >= 0 && y <= getHeight() / 2;
 
@@ -1181,29 +773,6 @@ public class Micropolis {
     bb.put("SEAPORT", new MapScanner(this, Behavior.SEAPORT));
 
     tileBehaviors = bb;
-  }
-
-  private void mapScan(int x0, int x1) {
-    for (int x = x0; x < x1; x++) {
-      for (int y = 0; y < getHeight(); y++) {
-        mapScanTile(x, y);
-      }
-    }
-  }
-
-  private void mapScanTile(int xpos, int ypos) {
-    int tile = getTile(xpos, ypos);
-    String behaviorStr = getTileBehavior(tile);
-    if (behaviorStr == null) {
-      return; // nothing to do
-    }
-
-    TileBehavior b = tileBehaviors.get(behaviorStr);
-    if (b != null) {
-      b.processTile(xpos, ypos);
-    } else {
-      throw new RuntimeException("Unknown behavior: " + behaviorStr);
-    }
   }
 
   void generateShip() {
@@ -1289,128 +858,6 @@ public class Micropolis {
     }
 
     return count;
-  }
-
-  // called every several cycles; this takes the census data collected in this
-  // cycle and records it to the history
-  //
-  private void takeCensus() {
-    int resMax = 0;
-    int comMax = 0;
-    int indMax = 0;
-
-    for (int i = 118; i >= 0; i--) {
-      if (history.getRes()[i] > resMax) resMax = history.getRes()[i];
-      if (history.getCom()[i] > comMax) comMax = history.getRes()[i];
-      if (history.getInd()[i] > indMax) indMax = history.getInd()[i];
-
-      history.getRes()[i + 1] = history.getRes()[i];
-      history.getCom()[i + 1] = history.getCom()[i];
-      history.getInd()[i + 1] = history.getInd()[i];
-      history.getCrime()[i + 1] = history.getCrime()[i];
-      history.getPollution()[i + 1] = history.getPollution()[i];
-      history.getMoney()[i + 1] = history.getMoney()[i];
-    }
-
-    history.getRes()[0] = resPop / 8;
-    history.getCom()[0] = comPop;
-    history.getInd()[0] = indPop;
-
-    crimeRamp += (crimeAverage - crimeRamp) / 4;
-    history.getCrime()[0] = Math.min(255, crimeRamp);
-
-    polluteRamp += (pollutionAverage - polluteRamp) / 4;
-    history.getPollution()[0] = Math.min(255, polluteRamp);
-
-    int moneyScaled = cashFlow / 20 + 128;
-    if (moneyScaled < 0) moneyScaled = 0;
-    if (moneyScaled > 255) moneyScaled = 255;
-    history.getMoney()[0] = moneyScaled;
-
-    history.setCityTime(cityTime);
-
-    needHospital = Integer.compare(resPop / 256, hospitalCount);
-
-    needChurch = Integer.compare(resPop / 256, churchCount);
-  }
-
-  private void takeCensus2() {
-    // update long term graphs
-    int resMax = 0;
-    int comMax = 0;
-    int indMax = 0;
-
-    for (int i = 238; i >= 120; i--) {
-      if (history.getRes()[i] > resMax) resMax = history.getRes()[i];
-      if (history.getCom()[i] > comMax) comMax = history.getRes()[i];
-      if (history.getInd()[i] > indMax) indMax = history.getInd()[i];
-
-      history.getRes()[i + 1] = history.getRes()[i];
-      history.getCom()[i + 1] = history.getCom()[i];
-      history.getInd()[i + 1] = history.getInd()[i];
-      history.getCrime()[i + 1] = history.getCrime()[i];
-      history.getPollution()[i + 1] = history.getPollution()[i];
-      history.getMoney()[i + 1] = history.getMoney()[i];
-    }
-
-    history.getRes()[120] = resPop / 8;
-    history.getCom()[120] = comPop;
-    history.getInd()[120] = indPop;
-    history.getCrime()[120] = history.getCrime()[0];
-    history.getPollution()[120] = history.getPollution()[0];
-    history.getMoney()[120] = history.getMoney()[0];
-  }
-
-  private void collectTaxPartial() {
-    lastRoadTotal = roadTotal;
-    lastRailTotal = railTotal;
-    lastTotalPop = totalPop;
-    lastFireStationCount = fireStationCount;
-    lastPoliceCount = policeCount;
-
-    BudgetNumbers b = generateBudget();
-
-    budget.setTaxFund(budget.getTaxFund() + b.getTaxIncome());
-    budget.setRoadFundEscrow(budget.getRoadFundEscrow() - b.getRoadFunded());
-    budget.setFireFundEscrow(budget.getFireFundEscrow() - b.getFireFunded());
-    budget.setPoliceFundEscrow(budget.getPoliceFundEscrow() - b.getPoliceFunded());
-
-    taxEffect = b.getTaxRate();
-    roadEffect =
-        b.getRoadRequest() != 0
-            ? (int) Math.floor(32.0 * b.getRoadFunded() / b.getRoadRequest())
-            : 32;
-    policeEffect =
-        b.getPoliceRequest() != 0
-            ? (int) Math.floor(1000.0 * b.getPoliceFunded() / b.getPoliceRequest())
-            : 1000;
-    fireEffect =
-        b.getFireRequest() != 0
-            ? (int) Math.floor(1000.0 * b.getFireFunded() / b.getFireRequest())
-            : 1000;
-  }
-
-  private void collectTax() {
-    int revenue = budget.getTaxFund() / TAXFREQ;
-    int expenses =
-        -(budget.getRoadFundEscrow() + budget.getFireFundEscrow() + budget.getPoliceFundEscrow())
-            / TAXFREQ;
-
-    FinancialHistory hist = new FinancialHistory();
-    hist.setCityTime(cityTime);
-    hist.setTaxIncome(revenue);
-    hist.setOperatingExpenses(expenses);
-
-    cashFlow = revenue - expenses;
-    spend(-cashFlow);
-
-    hist.setTotalFunds(budget.getTotalFunds());
-    financialHistory.addFirst(hist);
-
-    budget.setTaxFund(0);
-    budget.setRoadFundEscrow(0);
-    budget.setFireFundEscrow(0);
-    budget.setPoliceFundEscrow(0);
   }
 
   /** Calculate the current budget numbers. */
@@ -1748,11 +1195,21 @@ public class Micropolis {
     fireOptionsChanged();
   }
 
+  public void setPollutionMaxLocationX(final int pollutionMaxLocationX) {
+    this.pollutionMaxLocationX = pollutionMaxLocationX;
+  }
+
+  public void setPollutionMaxLocationY(final int pollutionMaxLocationY) {
+    this.pollutionMaxLocationY = pollutionMaxLocationY;
+  }
+
   public void animate() {
     acycle = (acycle + 1) % 960;
+
     if (acycle % 2 == 0) {
-      step();
+      Simulator.step(this);
     }
+
     moveObjects();
     animateTiles();
   }
@@ -1792,6 +1249,30 @@ public class Micropolis {
     this.cityPopulation = cityPopulation;
   }
 
+  public void setLastRoadTotal(final int lastRoadTotal) {
+    this.lastRoadTotal = lastRoadTotal;
+  }
+
+  public void setLastRailTotal(final int lastRailTotal) {
+    this.lastRailTotal = lastRailTotal;
+  }
+
+  public void setLastTotalPop(int lastTotalPop) {
+    this.lastTotalPop = lastTotalPop;
+  }
+
+  public int getLastFireStationCount() {
+    return lastFireStationCount;
+  }
+
+  public void setLastFireStationCount(final int lastFireStationCount) {
+    this.lastFireStationCount = lastFireStationCount;
+  }
+
+  public void setLastPoliceCount(final int lastPoliceCount) {
+    this.lastPoliceCount = lastPoliceCount;
+  }
+
   void makeSound(int x, int y, Sound sound) {
     fireCitySound(sound, new CityLocation(x, y));
   }
@@ -1818,7 +1299,7 @@ public class Micropolis {
     }
   }
 
-  private void setFire() {
+  public void setFire() {
     int x = random.nextInt(getWidth());
     int y = random.nextInt(getHeight());
     int t = getTile(x, y);
@@ -2052,12 +1533,24 @@ public class Micropolis {
     return resValve;
   }
 
+  public void setResValve(final int resValve) {
+    this.resValve = resValve;
+  }
+
   public int getComValve() {
     return comValve;
   }
 
+  public void setComValve(final int comValve) {
+    this.comValve = comValve;
+  }
+
   public int getIndValve() {
     return indValve;
+  }
+
+  public void setIndValve(final int indValve) {
+    this.indValve = indValve;
   }
 
   public void setFunds(int totalFunds) {
@@ -2175,12 +1668,20 @@ public class Micropolis {
     return cityTime;
   }
 
+  public void setCityTime(final int cityTime) {
+    this.cityTime = cityTime;
+  }
+
   public char[][] getMap() {
     return map;
   }
 
   public int[][] getFireStMap() {
     return fireStMap;
+  }
+
+  public void setFireStMap(final int[][] fireStMap) {
+    this.fireStMap = fireStMap;
   }
 
   public int[][] getPoliceMap() {
@@ -2319,6 +1820,10 @@ public class Micropolis {
     return totalPop;
   }
 
+  public void setTotalPop(final int totalPop) {
+    this.totalPop = totalPop;
+  }
+
   public int getNeedHospital() {
     return needHospital;
   }
@@ -2339,12 +1844,24 @@ public class Micropolis {
     return crimeAverage;
   }
 
+  public void setCrimeAverage(final int crimeAverage) {
+    this.crimeAverage = crimeAverage;
+  }
+
   public int getPollutionAverage() {
     return pollutionAverage;
   }
 
+  public void setPollutionAverage(final int pollutionAverage) {
+    this.pollutionAverage = pollutionAverage;
+  }
+
   public int getLandValueAverage() {
     return landValueAverage;
+  }
+
+  public void setLandValueAverage(final int landValueAverage) {
+    this.landValueAverage = landValueAverage;
   }
 
   public int getTrafficAverage() {
@@ -2383,20 +1900,40 @@ public class Micropolis {
     return roadEffect;
   }
 
+  public void setRoadEffect(final int roadEffect) {
+    this.roadEffect = roadEffect;
+  }
+
   public int getPoliceEffect() {
     return policeEffect;
+  }
+
+  public void setPoliceEffect(final int policeEffect) {
+    this.policeEffect = policeEffect;
   }
 
   public int getFireEffect() {
     return fireEffect;
   }
 
+  public void setFireEffect(final int fireEffect) {
+    this.fireEffect = fireEffect;
+  }
+
   public int getFloodCnt() {
     return floodCnt;
   }
 
+  public void setFloodCnt(final int floodCnt) {
+    this.floodCnt = floodCnt;
+  }
+
   public int getAcycle() {
     return acycle;
+  }
+
+  public int[][] getTrfDensity() {
+    return trfDensity;
   }
 
   public CityBudget getBudget() {
@@ -2429,5 +1966,54 @@ public class Micropolis {
 
   public ZoneCount getZoneCount() {
     return zoneCount;
+  }
+
+  public void powerScan() {
+    // clear powerMap
+    for (boolean[] bb : powerMap) {
+      Arrays.fill(bb, false);
+    }
+
+    //
+    // Note: brownouts are based on total number of power plants, not the number
+    // of power plants connected to your city.
+    //
+
+    int maxPower = coalCount * 700 + nuclearCount * 2000;
+    int numPower = 0;
+
+    // This is kind of odd algorithm, but I haven't the heart to rewrite it at
+    // this time.
+
+    while (!powerPlants.isEmpty()) {
+      CityLocation loc = powerPlants.pop();
+
+      int aDir = 4;
+      int conNum;
+
+      do {
+        if (++numPower > maxPower) {
+          // trigger notification
+          MessageUtilities.sendMessage(MicropolisMessage.BROWNOUTS_REPORT, this);
+          return;
+        }
+
+        movePowerLocation(loc, aDir);
+        powerMap[loc.getY()][loc.getX()] = true;
+
+        conNum = 0;
+        int dir = 0;
+        while (dir < 4 && conNum < 2) {
+          if (testForCond(loc, dir)) {
+            conNum++;
+            aDir = dir;
+          }
+          dir++;
+        }
+        if (conNum > 1) {
+          powerPlants.add(new CityLocation(loc.getX(), loc.getY()));
+        }
+      } while (conNum != 0);
+    }
   }
 }

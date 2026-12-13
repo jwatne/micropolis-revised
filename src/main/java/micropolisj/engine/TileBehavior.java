@@ -10,7 +10,7 @@ package micropolisj.engine;
 
 import java.util.Random;
 
-abstract class TileBehavior {
+public abstract class TileBehavior {
   private final Micropolis city;
 
   private final Random random;

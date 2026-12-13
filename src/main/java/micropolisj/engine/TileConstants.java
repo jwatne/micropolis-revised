@@ -57,7 +57,7 @@ public class TileConstants {
   static final char WOODS_HIGH = 39;
   static final char WOODS2 = 40;
   static final char WOODS5 = 43;
-  static final char RUBBLE = 44;
+  public static final char RUBBLE = 44;
   static final char FLOOD = 48;
   static final char RADTILE = 52;
   static final char FIRE = 56;
