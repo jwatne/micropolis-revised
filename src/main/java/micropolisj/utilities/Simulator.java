@@ -521,8 +521,8 @@ public class Simulator {
     int[][] qtem = new int[qY][qX];
     int landValueTotal = 0;
     int landValueCount = 0;
-    int hwldx = (micropolis.getWidth() + 1) / 2;
-    int hwldy = (micropolis.getHeight() + 1) / 2;
+    final int hwldx = (micropolis.getWidth() + 1) / 2;
+    final int hwldy = (micropolis.getHeight() + 1) / 2;
     int[][] tem = new int[hwldy][hwldx];
     final int[][] landValueMem = micropolis.getLandValueMem();
     final int[][] terrainMem = micropolis.getTerrainMem();
@@ -588,6 +588,16 @@ public class Simulator {
     micropolis.setLandValueAverage(landValueCount != 0 ? landValueTotal / landValueCount : 0);
     tem = Micropolis.doSmooth(tem);
     tem = Micropolis.doSmooth(tem);
+    doPolutionScan(micropolis, tem);
+    micropolis.setTerrainMem(Micropolis.smoothTerrain(qtem));
+    micropolis.fireMapOverlayDataChanged(); // PLMAP
+    micropolis.fireMapOverlayDataChanged(); // LVMAP
+  }
+
+  private static void doPolutionScan(final Micropolis micropolis, final int[][] tem) {
+    final int hwldx = (micropolis.getWidth() + 1) / 2;
+    final int hwldy = (micropolis.getHeight() + 1) / 2;
+    final int[][] pollutionMem = micropolis.getPollutionMem();
     int pcount = 0;
     int ptotal = 0;
     int pmax = 0;
@@ -612,9 +622,6 @@ public class Simulator {
     }
 
     micropolis.setPollutionAverage(pcount != 0 ? ptotal / pcount : 0);
-    micropolis.setTerrainMem(Micropolis.smoothTerrain(qtem));
-    micropolis.fireMapOverlayDataChanged(); // PLMAP
-    micropolis.fireMapOverlayDataChanged(); // LVMAP
   }
 
   private static void mapScanTile(final int xpos, final int ypos, Micropolis micropolis) {
