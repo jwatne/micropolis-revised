@@ -519,15 +519,23 @@ public class Simulator {
     int qX = (micropolis.getWidth() + 3) / 4;
     int qY = (micropolis.getHeight() + 3) / 4;
     int[][] qtem = new int[qY][qX];
-    int landValueTotal = 0;
-    int landValueCount = 0;
+    int[][] tem = calculateLandValues(micropolis, qtem);
+    tem = Micropolis.doSmooth(tem);
+    tem = Micropolis.doSmooth(tem);
+    doPolutionScan(micropolis, tem);
+    micropolis.setTerrainMem(Micropolis.smoothTerrain(qtem));
+    micropolis.fireMapOverlayDataChanged(); // PLMAP
+    micropolis.fireMapOverlayDataChanged(); // LVMAP
+  }
+
+  private static int[][] calculateLandValues(final Micropolis micropolis, final int[][] qtem) {
     final int hwldx = (micropolis.getWidth() + 1) / 2;
     final int hwldy = (micropolis.getHeight() + 1) / 2;
-    int[][] tem = new int[hwldy][hwldx];
+    final int[][] tem = new int[hwldy][hwldx];
+    int landValueTotal = 0;
+    int landValueCount = 0;
+
     final int[][] landValueMem = micropolis.getLandValueMem();
-    final int[][] terrainMem = micropolis.getTerrainMem();
-    final int[][] pollutionMem = micropolis.getPollutionMem();
-    final int[][] crimeMem = micropolis.getCrimeMem();
 
     for (int x = 0; x < hwldx; x++) {
       for (int y = 0; y < hwldy; y++) {
@@ -565,19 +573,7 @@ public class Simulator {
           landValueMem[y][x] = 0;
         } else {
           // land value equation
-          int dis = 34 - micropolis.getDisCC(x, y);
-          dis *= 4;
-          dis += terrainMem[y / 2][x / 2];
-          dis -= pollutionMem[y][x];
-
-          if (crimeMem[y][x] > 190) {
-            dis -= 20;
-          }
-
-          if (dis > 250) dis = 250;
-
-          if (dis < 1) dis = 1;
-
+          final int dis = getDis(micropolis, x, y);
           landValueMem[y][x] = dis;
           landValueTotal += dis;
           landValueCount++;
@@ -586,12 +582,27 @@ public class Simulator {
     }
 
     micropolis.setLandValueAverage(landValueCount != 0 ? landValueTotal / landValueCount : 0);
-    tem = Micropolis.doSmooth(tem);
-    tem = Micropolis.doSmooth(tem);
-    doPolutionScan(micropolis, tem);
-    micropolis.setTerrainMem(Micropolis.smoothTerrain(qtem));
-    micropolis.fireMapOverlayDataChanged(); // PLMAP
-    micropolis.fireMapOverlayDataChanged(); // LVMAP
+    return tem;
+  }
+
+  private static int getDis(final Micropolis micropolis, final int x, final int y) {
+    final int[][] terrainMem = micropolis.getTerrainMem();
+    final int[][] pollutionMem = micropolis.getPollutionMem();
+    final int[][] crimeMem = micropolis.getCrimeMem();
+    int dis = 34 - micropolis.getDisCC(x, y);
+    dis *= 4;
+    dis += terrainMem[y / 2][x / 2];
+    dis -= pollutionMem[y][x];
+
+    if (crimeMem[y][x] > 190) {
+      dis -= 20;
+    }
+
+    if (dis > 250) dis = 250;
+
+    if (dis < 1) dis = 1;
+
+    return dis;
   }
 
   private static void doPolutionScan(final Micropolis micropolis, final int[][] tem) {
