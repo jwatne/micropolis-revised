@@ -26,76 +26,29 @@ public class Simulator {
 
     switch (mod16) {
       case 0:
-        final int scycle = (micropolis.getScycle() + 1) % 1024;
-        micropolis.setScycle(scycle);
-        micropolis.setCityTime(cityTime + 1);
-
-        if (scycle % 2 == 0) {
-          setValues(micropolis);
-        }
-
-        micropolis.clearCensus();
+        startNewDay(micropolis, cityTime);
         break;
       case 1:
-        mapScan(0, band, micropolis);
-        break;
       case 2:
-        mapScan(band, 2 * band, micropolis);
-        break;
       case 3:
-        mapScan(2 * band, 3 * band, micropolis);
-        break;
       case 4:
-        mapScan(3 * band, 4 * band, micropolis);
-        break;
       case 5:
-        mapScan(4 * band, 5 * band, micropolis);
-        break;
       case 6:
-        mapScan(5 * band, 6 * band, micropolis);
-        break;
       case 7:
-        mapScan(6 * band, 7 * band, micropolis);
+        // Common pattern for 1-7:
+        mapScan((mod16 - 1) * band, mod16 * band, micropolis);
         break;
       case 8:
         mapScan(7 * band, micropolis.getWidth(), micropolis);
         break;
       case 9:
-        if (cityTime % Micropolis.CENSUSRATE == 0) {
-          takeCensus(micropolis);
-
-          if (cityTime % (Micropolis.CENSUSRATE * 12) == 0) {
-            takeCensus2(micropolis);
-          }
-
-          fireCensusChanged(micropolis);
-        }
-
-        collectTaxPartial(micropolis);
-
-        if (cityTime % TAXFREQ == 0) {
-          collectTax(micropolis);
-          micropolis.getEvaluation().cityEvaluation();
-        }
-
+        handleCensusAndTaxCollection(micropolis, cityTime);
         break;
       case 10:
-        if (micropolis.getScycle() % 5 == 0) { // every ~10 weeks
-          decROGMem(micropolis);
-        }
-
-        decTrafficMem(micropolis);
-        micropolis.fireMapOverlayDataChanged(); // TDMAP
-        micropolis.fireMapOverlayDataChanged(); // RDMAP
-        micropolis.fireMapOverlayDataChanged(); // ALMAP
-        micropolis.fireMapOverlayDataChanged(); // REMAP
-        micropolis.fireMapOverlayDataChanged(); // COMAP
-        micropolis.fireMapOverlayDataChanged(); // INMAP
-        MessageUtilities.doMessages(micropolis);
+        checkGrowthRateAndTrafficLevelAndFireMessages(micropolis);
         break;
       case 11:
-        micropolis.powerScan();
-        micropolis.fireMapOverlayDataChanged();
+        handlePowerScan(micropolis);
         break;
       case 12:
         ptlScan(micropolis);
@@ -107,12 +60,67 @@ public class Simulator {
         micropolis.popDenScan();
         break;
       case 15:
-        fireAnalysis(micropolis);
-        doDisasters(micropolis);
+        checkFireAndDisasters(micropolis);
         break;
       default:
         throw new RuntimeException("unreachable");
     }
+  }
+
+  private static void checkFireAndDisasters(Micropolis micropolis) {
+    fireAnalysis(micropolis);
+    doDisasters(micropolis);
+  }
+
+  private static void handlePowerScan(Micropolis micropolis) {
+    micropolis.powerScan();
+    micropolis.fireMapOverlayDataChanged();
+  }
+
+  private static void checkGrowthRateAndTrafficLevelAndFireMessages(Micropolis micropolis) {
+    if (micropolis.getScycle() % 5 == 0) { // every ~10 weeks
+      decROGMem(micropolis);
+    }
+
+    decTrafficMem(micropolis);
+    micropolis.fireMapOverlayDataChanged(); // TDMAP
+    micropolis.fireMapOverlayDataChanged(); // RDMAP
+    micropolis.fireMapOverlayDataChanged(); // ALMAP
+    micropolis.fireMapOverlayDataChanged(); // REMAP
+    micropolis.fireMapOverlayDataChanged(); // COMAP
+    micropolis.fireMapOverlayDataChanged(); // INMAP
+    MessageUtilities.doMessages(micropolis);
+  }
+
+  private static void handleCensusAndTaxCollection(Micropolis micropolis, int cityTime) {
+    if (cityTime % Micropolis.CENSUSRATE == 0) {
+      takeCensus(micropolis);
+
+      if (cityTime % (Micropolis.CENSUSRATE * 12) == 0) {
+        takeCensus2(micropolis);
+      }
+
+      fireCensusChanged(micropolis);
+    }
+
+    collectTaxPartial(micropolis);
+
+    if (cityTime % TAXFREQ == 0) {
+      collectTax(micropolis);
+      micropolis.getEvaluation().cityEvaluation();
+    }
+  }
+
+  private static void startNewDay(Micropolis micropolis, int cityTime) {
+    final int scycle = (micropolis.getScycle() + 1) % 1024;
+    micropolis.setScycle(scycle);
+    micropolis.setCityTime(cityTime + 1);
+
+    if (scycle % 2 == 0) {
+      setValues(micropolis);
+    }
+
+    micropolis.clearCensus();
   }
 
   private static void setValues(Micropolis micropolis) {
