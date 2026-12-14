@@ -146,12 +146,12 @@ public class Micropolis {
   private int pollutionAverage;
   private int landValueAverage;
   private int trafficAverage;
-  private int resValve; // ranges between -2000 and 2000, updated by setValves
-  private int comValve; // ranges between -1500 and 1500
-  private int indValve; // ranges between -1500 and 1500
-  private boolean resCap; // residents demand a stadium, caps resValve at 0
-  private boolean comCap; // commerce demands airport,   caps comValve at 0
-  private boolean indCap; // industry demands seaport,  caps indValve at 0
+  private int resValue; // ranges between -2000 and 2000, updated by setValues
+  private int comValue; // ranges between -1500 and 1500
+  private int indValue; // ranges between -1500 and 1500
+  private boolean resCap; // residents demand a stadium, caps resValue at 0
+  private boolean comCap; // commerce demands airport,   caps comValue at 0
+  private boolean indCap; // industry demands seaport,  caps indValue at 0
   private int roadEffect = 32;
   private int policeEffect = 1000;
   private int fireEffect = 1000;
@@ -957,9 +957,9 @@ public class Micropolis {
     resPop = dis.readShort(); // [2-4] populations
     comPop = dis.readShort();
     indPop = dis.readShort();
-    resValve = dis.readShort(); // [5-7] valves
-    comValve = dis.readShort();
-    indValve = dis.readShort();
+    resValue = dis.readShort(); // [5-7] values
+    comValue = dis.readShort();
+    indValue = dis.readShort();
     cityTime = dis.readInt(); // [8-9] city time
     crimeRamp = dis.readShort(); // [10]
     polluteRamp = dis.readShort();
@@ -1026,9 +1026,9 @@ public class Micropolis {
     out.writeShort(resPop);
     out.writeShort(comPop);
     out.writeShort(indPop);
-    out.writeShort(resValve);
-    out.writeShort(comValve);
-    out.writeShort(indValve);
+    out.writeShort(resValue);
+    out.writeShort(comValue);
+    out.writeShort(indValue);
     // 8
     out.writeInt(cityTime);
     out.writeShort(crimeRamp);
@@ -1529,28 +1529,28 @@ public class Micropolis {
     return zs;
   }
 
-  public int getResValve() {
-    return resValve;
+  public int getResValue() {
+    return resValue;
   }
 
-  public void setResValve(final int resValve) {
-    this.resValve = resValve;
+  public void setResValue(final int resValue) {
+    this.resValue = resValue;
   }
 
-  public int getComValve() {
-    return comValve;
+  public int getComValue() {
+    return comValue;
   }
 
-  public void setComValve(final int comValve) {
-    this.comValve = comValve;
+  public void setComValue(final int comValue) {
+    this.comValue = comValue;
   }
 
-  public int getIndValve() {
-    return indValve;
+  public int getIndValue() {
+    return indValue;
   }
 
-  public void setIndValve(final int indValve) {
-    this.indValve = indValve;
+  public void setIndValue(final int indValue) {
+    this.indValue = indValue;
   }
 
   public void setFunds(int totalFunds) {

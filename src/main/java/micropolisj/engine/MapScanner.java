@@ -404,8 +404,8 @@ class MapScanner extends TileBehavior {
     }
 
     if (getRandom().nextInt(8) == 0) {
-      int locValve = evalCommercial(trafficGood);
-      int zscore = getCity().getComValve() + locValve;
+      int locValue = evalCommercial(trafficGood);
+      int zscore = getCity().getComValue() + locValue;
 
       if (!powerOn) zscore = -500;
 
@@ -442,8 +442,8 @@ class MapScanner extends TileBehavior {
     }
 
     if (getRandom().nextInt(8) == 0) {
-      int locValve = evalIndustrial(trafficGood);
-      int zscore = getCity().getIndValve() + locValve;
+      int locValue = evalIndustrial(trafficGood);
+      int zscore = getCity().getIndValue() + locValue;
 
       if (!powerOn) zscore = -500;
 
@@ -484,8 +484,8 @@ class MapScanner extends TileBehavior {
     }
 
     if (getTile() == RESCLR || getRandom().nextInt(8) == 0) {
-      int locValve = evalResidential(trafficGood);
-      int zscore = getCity().getResValve() + locValve;
+      int locValue = evalResidential(trafficGood);
+      int zscore = getCity().getResValue() + locValue;
 
       if (!powerOn) zscore = -500;
 

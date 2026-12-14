@@ -31,7 +31,7 @@ public class Simulator {
         micropolis.setCityTime(cityTime + 1);
 
         if (scycle % 2 == 0) {
-          setValves(micropolis);
+          setValues(micropolis);
         }
 
         micropolis.clearCensus();
@@ -115,7 +115,7 @@ public class Simulator {
     }
   }
 
-  private static void setValves(Micropolis micropolis) {
+  private static void setValues(Micropolis micropolis) {
     double normResPop = micropolis.getResPop() / 8.0;
     micropolis.setTotalPop((int) (normResPop + micropolis.getComPop() + micropolis.getIndPop()));
     double employment;
@@ -169,42 +169,42 @@ public class Simulator {
     comRatio = (comRatio - 1) * 600 + TaxTable[z2];
     indRatio = (indRatio - 1) * 600 + TaxTable[z2];
 
-    // ratios are velocity changes to valves
-    int resValve = micropolis.getResValve();
-    int comValve = micropolis.getComValve();
-    int indValve = micropolis.getIndValve();
-    resValve += (int) resRatio;
-    comValve += (int) comRatio;
-    indValve += (int) indRatio;
+    // ratios are velocity changes to values
+    int resValue = micropolis.getResValue();
+    int comValue = micropolis.getComValue();
+    int indValue = micropolis.getIndValue();
+    resValue += (int) resRatio;
+    comValue += (int) comRatio;
+    indValue += (int) indRatio;
 
-    if (resValve > 2000) resValve = 2000;
-    else if (resValve < -2000) resValve = -2000;
+    if (resValue > 2000) resValue = 2000;
+    else if (resValue < -2000) resValue = -2000;
 
-    if (comValve > 1500) comValve = 1500;
-    else if (comValve < -1500) comValve = -1500;
+    if (comValue > 1500) comValue = 1500;
+    else if (comValue < -1500) comValue = -1500;
 
-    if (indValve > 1500) indValve = 1500;
-    else if (indValve < -1500) indValve = -1500;
+    if (indValue > 1500) indValue = 1500;
+    else if (indValue < -1500) indValue = -1500;
 
-    if (micropolis.isResCap() && resValve > 0) {
+    if (micropolis.isResCap() && resValue > 0) {
       // residents demand stadium
-      resValve = 0;
+      resValue = 0;
     }
 
-    if (micropolis.isComCap() && comValve > 0) {
+    if (micropolis.isComCap() && comValue > 0) {
       // commerce demands airport
-      comValve = 0;
+      comValue = 0;
     }
 
-    if (micropolis.isIndCap() && indValve > 0) {
+    if (micropolis.isIndCap() && indValue > 0) {
       // industry demands seaport
-      indValve = 0;
+      indValue = 0;
     }
 
     // Set values that were recalculated above.
-    micropolis.setResValve(resValve);
-    micropolis.setComValve(comValve);
-    micropolis.setIndValve(indValve);
+    micropolis.setResValue(resValue);
+    micropolis.setComValue(comValue);
+    micropolis.setIndValue(indValue);
     micropolis.fireDemandChanged();
   }
 

@@ -229,13 +229,13 @@ public class CityEval {
     if (engine.getFireEffect() < 1000) {
       z *= 0.9 + engine.getFireEffect() / 10000.1;
     }
-    if (engine.getResValve() < -1000) {
+    if (engine.getResValue() < -1000) {
       z *= 0.85;
     }
-    if (engine.getComValve() < -1000) {
+    if (engine.getComValue() < -1000) {
       z *= 0.85;
     }
-    if (engine.getIndValve() < -1000) {
+    if (engine.getIndValue() < -1000) {
       z *= 0.85;
     }
 

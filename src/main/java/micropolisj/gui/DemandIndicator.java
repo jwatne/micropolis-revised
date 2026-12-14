@@ -87,9 +87,9 @@ public class DemandIndicator extends JComponent implements CityListener {
 
     if (engine == null) return;
 
-    int resValve = engine.getResValve();
-    int ry0 = resValve <= 0 ? LOWER_EDGE : UPPER_EDGE;
-    int ry1 = ry0 - resValve / 100;
+    int resValue = engine.getResValue();
+    int ry0 = resValue <= 0 ? LOWER_EDGE : UPPER_EDGE;
+    int ry1 = ry0 - resValue / 100;
 
     if (ry1 - ry0 > MAX_LENGTH) {
       ry1 = ry0 + MAX_LENGTH;
@@ -98,13 +98,13 @@ public class DemandIndicator extends JComponent implements CityListener {
       ry1 = ry0 - MAX_LENGTH;
     }
 
-    int comValve = engine.getComValve();
-    int cy0 = comValve <= 0 ? LOWER_EDGE : UPPER_EDGE;
-    int cy1 = cy0 - comValve / 100;
+    int comValue = engine.getComValue();
+    int cy0 = comValue <= 0 ? LOWER_EDGE : UPPER_EDGE;
+    int cy1 = cy0 - comValue / 100;
 
-    int indValve = engine.getIndValve();
-    int iy0 = indValve <= 0 ? LOWER_EDGE : UPPER_EDGE;
-    int iy1 = iy0 - indValve / 100;
+    int indValue = engine.getIndValue();
+    int iy0 = indValue <= 0 ? LOWER_EDGE : UPPER_EDGE;
+    int iy1 = iy0 - indValue / 100;
 
     if (ry0 != ry1) {
       Shape resRect = new Rectangle(RES_LEFT, Math.min(ry0, ry1), BAR_WIDTH, Math.abs(ry1 - ry0));

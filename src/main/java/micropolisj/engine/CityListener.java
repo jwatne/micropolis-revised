@@ -16,7 +16,7 @@ public interface CityListener {
    */
   default void censusChanged() {}
 
-  /** Fired whenever resValve, comValve, or indValve changes. (Twice a month in game.) */
+  /** Fired whenever resValue, comValue, or indValue changes. (Twice a month in game.) */
   default void demandChanged() {}
 
   /** Fired whenever the city evaluation is recalculated. (Once a year.) */

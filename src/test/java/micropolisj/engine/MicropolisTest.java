@@ -68,16 +68,16 @@ public class MicropolisTest {
   }
 
   @Test
-  public void testDemandValvesForEmptyCity() {
+  public void testDemandValuesForEmptyCity() {
     // an empty city has no jobs: residents and industry demand growth,
     // while commerce (which needs customers) does not
     for (int i = 0; i < 64; i++) {
       micropolis.animate();
     }
 
-    assertThat(micropolis.getResValve()).isEqualTo(180);
-    assertThat(micropolis.getComValve()).isEqualTo(-600);
-    assertThat(micropolis.getIndValve()).isEqualTo(600);
+    assertThat(micropolis.getResValue()).isEqualTo(180);
+    assertThat(micropolis.getComValue()).isEqualTo(-600);
+    assertThat(micropolis.getIndValue()).isEqualTo(600);
   }
 
   @Test
