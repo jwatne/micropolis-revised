@@ -124,27 +124,88 @@ public class Simulator {
   }
 
   private static void setValues(Micropolis micropolis) {
+    calculateResidentialValue(micropolis);
+    calculateCommercialValue(micropolis);
+    calculateIndustryValue(micropolis);
+    micropolis.fireDemandChanged();
+  }
+
+  private static void calculateResidentialValue(Micropolis micropolis) {
     double normResPop = micropolis.getResPop() / 8.0;
     micropolis.setTotalPop((int) (normResPop + micropolis.getComPop() + micropolis.getIndPop()));
-    double employment;
+    double resRatio = getResRatio(micropolis);
+    // ratios are velocity changes to values
+    int resValue = micropolis.getResValue();
+    resValue += (int) resRatio;
+
+    if (resValue > 2000) resValue = 2000;
+    else if (resValue < -2000) resValue = -2000;
+
+    if (micropolis.isResCap() && resValue > 0) {
+      // residents demand stadium
+      resValue = 0;
+    }
+
+    // Set values that were recalculated above.
+    micropolis.setResValue(resValue);
+  }
+
+  private static double getResRatio(Micropolis micropolis) {
+    double normResPop = micropolis.getResPop() / 8.0;
     final History history = micropolis.getHistory();
-    employment = normResPop != 0.0 ? (history.getCom()[1] + history.getInd()[1]) / normResPop : 1;
+    double employment =
+        normResPop != 0.0 ? (history.getCom()[1] + history.getInd()[1]) / normResPop : 1;
     double migration = normResPop * (employment - 1);
     final double birthRate = 0.02;
     double births = normResPop * birthRate;
     double projectedResPop = normResPop + migration + births;
-    double temp = history.getCom()[1] + history.getInd()[1];
-    double laborBase;
-    laborBase = temp != 0.0 ? history.getRes()[1] / temp : 1;
-    // clamp laborBase to between 0.0 and 1.3
-    laborBase = Math.max(0.0, Math.min(1.3, laborBase));
+    final int gameLevel = micropolis.getGameLevel();
+    double resRatio;
+    resRatio = normResPop != 0 ? projectedResPop / normResPop : 1.3;
+
+    if (resRatio > 2.0) resRatio = 2.0;
+
+    int z2 = Math.min(20, micropolis.getTaxEffect() + gameLevel);
+    resRatio = (resRatio - 1) * 600 + TaxTable[z2];
+    return resRatio;
+  }
+
+  private static void calculateCommercialValue(Micropolis micropolis) {
+    final int gameLevel = micropolis.getGameLevel();
+    int z2 = Math.min(20, micropolis.getTaxEffect() + gameLevel);
     final int comPop = micropolis.getComPop();
+    double normResPop = micropolis.getResPop() / 8.0;
+    final History history = micropolis.getHistory();
+    double temp = history.getCom()[1] + history.getInd()[1];
     final int indPop = micropolis.getIndPop();
+    double laborBase = getLaborBase(temp, history);
     double internalMarket = (normResPop + comPop + indPop) / 3.7;
     double projectedComPop = internalMarket * laborBase;
-    final int gameLevel = micropolis.getGameLevel();
+    double comRatio = comPop != 0 ? projectedComPop / comPop : projectedComPop;
 
-    temp =
+    if (comRatio > 2.0) comRatio = 2.0;
+
+    comRatio = (comRatio - 1) * 600 + TaxTable[z2];
+    int comValue = micropolis.getComValue();
+    comValue += (int) comRatio;
+
+    if (comValue > 1500) comValue = 1500;
+    else if (comValue < -1500) comValue = -1500;
+
+    if (micropolis.isComCap() && comValue > 0) {
+      // commerce demands airport
+      comValue = 0;
+    }
+
+    micropolis.setComValue(comValue);
+  }
+
+  private static void calculateIndustryValue(Micropolis micropolis) {
+    final History history = micropolis.getHistory();
+    final int gameLevel = micropolis.getGameLevel();
+    final int z2 = Math.min(20, micropolis.getTaxEffect() + gameLevel);
+
+    double temp =
         switch (gameLevel) {
           case 0 -> 1.2;
           case 1 -> 1.1;
@@ -152,68 +213,36 @@ public class Simulator {
           default -> 1.0;
         };
 
+    double laborBase = getLaborBase(temp, history);
+    final int indPop = micropolis.getIndPop();
     double projectedIndPop = indPop * laborBase * temp;
 
     if (projectedIndPop < 5.0) projectedIndPop = 5.0;
 
-    double resRatio;
-    resRatio = normResPop != 0 ? projectedResPop / normResPop : 1.3;
-    double comRatio;
-    comRatio = comPop != 0 ? projectedComPop / comPop : projectedComPop;
-    double indRatio;
-    indRatio = indPop != 0 ? projectedIndPop / indPop : projectedIndPop;
-
-    if (resRatio > 2.0) resRatio = 2.0;
-
-    if (comRatio > 2.0) comRatio = 2.0;
+    double indRatio = indPop != 0 ? projectedIndPop / indPop : projectedIndPop;
 
     if (indRatio > 2.0) indRatio = 2.0;
 
-    int z2 = micropolis.getTaxEffect() + gameLevel;
-
-    if (z2 > 20) z2 = 20;
-
-    resRatio = (resRatio - 1) * 600 + TaxTable[z2];
-    comRatio = (comRatio - 1) * 600 + TaxTable[z2];
     indRatio = (indRatio - 1) * 600 + TaxTable[z2];
-
-    // ratios are velocity changes to values
-    int resValue = micropolis.getResValue();
-    int comValue = micropolis.getComValue();
     int indValue = micropolis.getIndValue();
-    resValue += (int) resRatio;
-    comValue += (int) comRatio;
     indValue += (int) indRatio;
-
-    if (resValue > 2000) resValue = 2000;
-    else if (resValue < -2000) resValue = -2000;
-
-    if (comValue > 1500) comValue = 1500;
-    else if (comValue < -1500) comValue = -1500;
 
     if (indValue > 1500) indValue = 1500;
     else if (indValue < -1500) indValue = -1500;
-
-    if (micropolis.isResCap() && resValue > 0) {
-      // residents demand stadium
-      resValue = 0;
-    }
-
-    if (micropolis.isComCap() && comValue > 0) {
-      // commerce demands airport
-      comValue = 0;
-    }
 
     if (micropolis.isIndCap() && indValue > 0) {
       // industry demands seaport
       indValue = 0;
     }
 
-    // Set values that were recalculated above.
-    micropolis.setResValue(resValue);
-    micropolis.setComValue(comValue);
     micropolis.setIndValue(indValue);
-    micropolis.fireDemandChanged();
+  }
+
+  private static double getLaborBase(final double temp, final History history) {
+    double laborBase = temp != 0.0 ? history.getRes()[1] / temp : 1;
+    // clamp laborBase to between 0.0 and 1.3
+    laborBase = Math.max(0.0, Math.min(1.3, laborBase));
+    return laborBase;
   }
 
   private static void mapScan(int x0, int x1, Micropolis micropolis) {
@@ -522,7 +551,7 @@ public class Simulator {
     int[][] tem = calculateLandValues(micropolis, qtem);
     tem = Micropolis.doSmooth(tem);
     tem = Micropolis.doSmooth(tem);
-    doPolutionScan(micropolis, tem);
+    doPollutionScan(micropolis, tem);
     micropolis.setTerrainMem(Micropolis.smoothTerrain(qtem));
     micropolis.fireMapOverlayDataChanged(); // PLMAP
     micropolis.fireMapOverlayDataChanged(); // LVMAP
@@ -605,7 +634,7 @@ public class Simulator {
     return dis;
   }
 
-  private static void doPolutionScan(final Micropolis micropolis, final int[][] tem) {
+  private static void doPollutionScan(final Micropolis micropolis, final int[][] tem) {
     final int hwldx = (micropolis.getWidth() + 1) / 2;
     final int hwldy = (micropolis.getHeight() + 1) / 2;
     final int[][] pollutionMem = micropolis.getPollutionMem();
