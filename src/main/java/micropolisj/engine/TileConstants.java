@@ -105,12 +105,12 @@ public class TileConstants {
   static final char PORTBASE = 693;
   static final char PORT = 698;
   static final char AIRPORT = 716;
-  static final char POWERPLANT = 750;
+  public static final char POWERPLANT = 750;
   static final char FIRESTATION = 765;
   static final char POLICESTATION = 774;
   static final char STADIUM = 784;
   static final char FULLSTADIUM = 800;
-  static final char NUCLEAR = 816;
+  public static final char NUCLEAR = 816;
   static final char LASTZONE = 826;
   static final char HBRDG0 = 828; // draw bridge tiles (horz)
   static final char HBRDG1 = 829;

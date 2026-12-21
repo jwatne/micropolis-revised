@@ -41,12 +41,9 @@ import static micropolisj.engine.TileConstants.isVulnerable;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 import static micropolisj.engine.TileConstants.residentialZonePop;
 
-import java.io.DataInput;
-import java.io.DataInputStream;
 import java.io.DataOutput;
 import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -62,13 +59,13 @@ import micropolisj.utilities.Simulator;
 public class Micropolis {
   public static final int CENSUSRATE = 4;
   public static final int TAXFREQ = 48;
+  public static final int DEFAULT_WIDTH = 120;
+  // half-size arrays
+  public static final int DEFAULT_HEIGHT = 100;
   static final Random DEFAULT_PRNG = new Random();
   private static final int NORTH_EDGE = 5;
   private static final int EAST_EDGE = 7;
   private static final int SOUTH_EDGE = 1;
-  private static final int DEFAULT_WIDTH = 120;
-  // half-size arrays
-  private static final int DEFAULT_HEIGHT = 100;
 
   /** Road/rail maintenance cost multiplier, for various difficulty settings. */
   private static final double[] RLevels = {0.7, 0.9, 1.2};
@@ -286,12 +283,6 @@ public class Micropolis {
     return mem;
   }
 
-  private static void loadHistoryArray(int[] array, DataInput dis) throws IOException {
-    for (int i = 0; i < 240; i++) {
-      array[i] = dis.readShort();
-    }
-  }
-
   private static void writeHistoryArray(int[] array, DataOutput out) throws IOException {
     for (int i = 0; i < 240; i++) {
       out.writeShort(array[i]);
@@ -360,7 +351,7 @@ public class Micropolis {
     }
   }
 
-  private void fireFundsChanged() {
+  public void fireFundsChanged() {
     for (CityListener l : cityListeners) {
       l.fundsChanged();
     }
@@ -390,7 +381,7 @@ public class Micropolis {
     }
   }
 
-  void fireWholeMapChanged() {
+  public void fireWholeMapChanged() {
     for (MapListener l : mapListeners) {
       l.wholeMapChanged();
     }
@@ -452,10 +443,6 @@ public class Micropolis {
     this.fcycle = fcycle;
   }
 
-  public void setPoliceMap(final int[][] policeMap) {
-    this.policeMap = policeMap;
-  }
-
   public int getTaxEffect() {
     return taxEffect;
   }
@@ -482,6 +469,10 @@ public class Micropolis {
 
   public int getHeight() {
     return map.length;
+  }
+
+  public void setAutoGo(final boolean autoGo) {
+    this.autoGo = autoGo;
   }
 
   public char getTile(int xpos, int ypos) {
@@ -951,75 +942,6 @@ public class Micropolis {
     MessageUtilities.sendMessageAt(MicropolisMessage.MELTDOWN_REPORT, xpos, ypos, this);
   }
 
-  private void loadMisc(DataInput dis) throws IOException {
-    dis.readShort(); // [0]... ignored?
-    dis.readShort(); // [1] externalMarket, ignored
-    resPop = dis.readShort(); // [2-4] populations
-    comPop = dis.readShort();
-    indPop = dis.readShort();
-    resValue = dis.readShort(); // [5-7] values
-    comValue = dis.readShort();
-    indValue = dis.readShort();
-    cityTime = dis.readInt(); // [8-9] city time
-    crimeRamp = dis.readShort(); // [10]
-    polluteRamp = dis.readShort();
-    landValueAverage = dis.readShort(); // [12]
-    crimeAverage = dis.readShort();
-    pollutionAverage = dis.readShort(); // [14]
-    gameLevel = dis.readShort();
-    evaluation.setCityClass(dis.readShort()); // [16]
-    evaluation.setCityScore(dis.readShort());
-
-    for (int i = 18; i < 50; i++) {
-      dis.readShort();
-    }
-
-    budget.setTotalFunds(dis.readInt()); // [50-51] total funds
-    autoBulldoze = dis.readShort() != 0; // 52
-    autoBudget = dis.readShort() != 0;
-    autoGo = dis.readShort() != 0; // 54
-    dis.readShort(); // userSoundOn (this setting not saved to game file in this edition of the
-    // game)
-    cityTax = dis.readShort(); // 56
-    taxEffect = cityTax;
-    int simSpeedAsInt = dis.readShort();
-    simSpeed =
-        simSpeedAsInt >= 0 && simSpeedAsInt <= 4 ? Speed.values()[simSpeedAsInt] : Speed.NORMAL;
-
-    // read budget numbers, convert them to percentages
-    //
-    long n = dis.readInt(); // 58,59... police percent
-    policePercent = n / 65536.0;
-    n = dis.readInt(); // 60,61... fire percent
-    firePercent = n / 65536.0;
-    n = dis.readInt(); // 62,63... road percent
-    roadPercent = n / 65536.0;
-
-    for (int i = 64; i < 120; i++) {
-      dis.readShort();
-    }
-
-    if (cityTime < 0) {
-      cityTime = 0;
-    }
-    if (cityTax < 0 || cityTax > 20) {
-      cityTax = 7;
-    }
-    if (gameLevel < 0 || gameLevel > 2) {
-      gameLevel = 0;
-    }
-    if (evaluation.getCityClass() < 0 || evaluation.getCityClass() > 5) {
-      evaluation.setCityClass(0);
-    }
-    if (evaluation.getCityScore() < 1 || evaluation.getCityScore() > 999) {
-      evaluation.setCityScore(500);
-    }
-
-    resCap = false;
-    comCap = false;
-    indCap = false;
-  }
-
   private void writeMisc(DataOutput out) throws IOException {
     out.writeShort(0);
     out.writeShort(0);
@@ -1066,18 +988,6 @@ public class Micropolis {
     }
   }
 
-  private void loadMap(DataInput dis) throws IOException {
-    for (int x = 0; x < DEFAULT_WIDTH; x++) {
-      for (int y = 0; y < DEFAULT_HEIGHT; y++) {
-        int z = dis.readShort();
-        z &=
-            ~(1024 | 2048 | 4096 | 8192
-                | 16384); // clear ZONEBIT,ANIMBIT,BULLBIT,BURNBIT,CONDBIT on import
-        map[y][x] = (char) z;
-      }
-    }
-  }
-
   private void writeMap(DataOutput out) throws IOException {
     for (int x = 0; x < DEFAULT_WIDTH; x++) {
       for (int y = 0; y < DEFAULT_HEIGHT; y++) {
@@ -1100,62 +1010,6 @@ public class Micropolis {
         out.writeShort(z);
       }
     }
-  }
-
-  public void load(File filename) throws IOException {
-    try (FileInputStream fis = new FileInputStream(filename);
-        DataInputStream dis = new DataInputStream(fis)) {
-      if (fis.getChannel().size() > 27120) {
-        // some editions of the classic Simcity game
-        // start the file off with a 128-byte header,
-        // but otherwise use the same format as us,
-        // so read in that 128-byte header and continue
-        // as before.
-        byte[] bbHeader = new byte[128];
-        //noinspection ResultOfMethodCallIgnored
-        fis.read(bbHeader);
-      }
-      load(dis);
-    }
-  }
-
-  private void checkPowerMap() {
-    coalCount = 0;
-    nuclearCount = 0;
-
-    powerPlants.clear();
-    for (int y = 0; y < map.length; y++) {
-      for (int x = 0; x < map[y].length; x++) {
-        int tile = getTile(x, y);
-        if (tile == NUCLEAR) {
-          nuclearCount++;
-          powerPlants.add(new CityLocation(x, y));
-        } else if (tile == POWERPLANT) {
-          coalCount++;
-          powerPlants.add(new CityLocation(x, y));
-        }
-      }
-    }
-
-    powerScan();
-  }
-
-  private void load(DataInput dis) throws IOException {
-
-    loadHistoryArray(history.getRes(), dis);
-    loadHistoryArray(history.getCom(), dis);
-    loadHistoryArray(history.getInd(), dis);
-    loadHistoryArray(history.getCrime(), dis);
-    loadHistoryArray(history.getPollution(), dis);
-    loadHistoryArray(history.getMoney(), dis);
-    loadMisc(dis);
-    loadMap(dis);
-
-    checkPowerMap();
-
-    fireWholeMapChanged();
-    fireDemandChanged();
-    fireFundsChanged();
   }
 
   public void save(File filename) throws IOException {
@@ -1601,12 +1455,24 @@ public class Micropolis {
     return autoBulldoze;
   }
 
+  public void setAutoBulldoze(final boolean autoBulldoze) {
+    this.autoBulldoze = autoBulldoze;
+  }
+
   public boolean isAutoBudget() {
     return autoBudget;
   }
 
+  public void setAutoBudget(final boolean autoBudget) {
+    this.autoBudget = autoBudget;
+  }
+
   public Speed getSimSpeed() {
     return simSpeed;
+  }
+
+  public void setSimSpeed(final Speed simSpeed) {
+    this.simSpeed = simSpeed;
   }
 
   public boolean hasDisaster() {
@@ -1686,6 +1552,10 @@ public class Micropolis {
 
   public int[][] getPoliceMap() {
     return policeMap;
+  }
+
+  public void setPoliceMap(final int[][] policeMap) {
+    this.policeMap = policeMap;
   }
 
   /**
@@ -1792,12 +1662,20 @@ public class Micropolis {
     this.coalCount = coalCount;
   }
 
+  public void incrementCoalCount() {
+    this.coalCount++;
+  }
+
   public int getNuclearCount() {
     return nuclearCount;
   }
 
   public void setNuclearCount(int nuclearCount) {
     this.nuclearCount = nuclearCount;
+  }
+
+  public void incrementNuclearCount() {
+    this.nuclearCount++;
   }
 
   public int getSeaportCount() {

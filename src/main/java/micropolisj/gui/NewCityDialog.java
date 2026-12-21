@@ -33,6 +33,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import micropolisj.engine.GameLevel;
 import micropolisj.engine.MapGenerator;
 import micropolisj.engine.Micropolis;
+import micropolisj.utilities.CityLoader;
 
 public class NewCityDialog extends JDialog {
   private static final ResourceBundle strings = MainWindow.strings;
@@ -73,7 +74,7 @@ public class NewCityDialog extends JDialog {
     for (int lev = GameLevel.MIN_LEVEL; lev <= GameLevel.MAX_LEVEL; lev++) {
       int x = lev;
       radioBtn = new JRadioButton(strings.getString("menu.difficulty." + lev));
-      radioBtn.addActionListener(evt -> setGameLevel(x));
+      radioBtn.addActionListener(_ -> setGameLevel(x));
       levelBox.add(radioBtn);
       levelBtns.put(lev, radioBtn);
     }
@@ -85,30 +86,30 @@ public class NewCityDialog extends JDialog {
 
     JButton btn;
     btn = new JButton(strings.getString("welcome.previous_map"));
-    btn.addActionListener(evt -> onPreviousMapClicked());
+    btn.addActionListener(_ -> onPreviousMapClicked());
     btn.setEnabled(false);
     buttonPane.add(btn);
     previousMapBtn = btn;
 
     btn = new JButton(strings.getString("welcome.play_this_map"));
-    btn.addActionListener(evt -> onPlayClicked());
+    btn.addActionListener(_ -> onPlayClicked());
     buttonPane.add(btn);
     getRootPane().setDefaultButton(btn);
 
     btn = new JButton(strings.getString("welcome.next_map"));
-    btn.addActionListener(evt -> onNextMapClicked());
+    btn.addActionListener(_ -> onNextMapClicked());
     buttonPane.add(btn);
 
     btn = new JButton(strings.getString("welcome.load_city"));
-    btn.addActionListener(evt -> onLoadCityClicked());
+    btn.addActionListener(_ -> onLoadCityClicked());
     buttonPane.add(btn);
 
     if (showCancelOption) {
       btn = new JButton(strings.getString("welcome.cancel"));
-      btn.addActionListener(evt -> onCancelClicked());
+      btn.addActionListener(_ -> onCancelClicked());
     } else {
       btn = new JButton(strings.getString("welcome.quit"));
-      btn.addActionListener(evt -> onQuitClicked());
+      btn.addActionListener(_ -> onQuitClicked());
     }
     buttonPane.add(btn);
 
@@ -117,7 +118,7 @@ public class NewCityDialog extends JDialog {
     setLocationRelativeTo(owner);
     getRootPane()
         .registerKeyboardAction(
-            evt -> dispose(),
+            _ -> dispose(),
             KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
             JComponent.WHEN_IN_FOCUSED_WINDOW);
   }
@@ -160,8 +161,7 @@ public class NewCityDialog extends JDialog {
       int rv = fc.showOpenDialog(this);
       if (rv == JFileChooser.APPROVE_OPTION) {
         File file = fc.getSelectedFile();
-        Micropolis newEngine = new Micropolis();
-        newEngine.load(file);
+        Micropolis newEngine = CityLoader.loadCityFromFile(file);
         startPlaying(newEngine, file);
       }
     } catch (Exception e) {

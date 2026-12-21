@@ -79,6 +79,7 @@ import micropolisj.engine.Speed;
 import micropolisj.engine.ToolResult;
 import micropolisj.engine.ToolStroke;
 import micropolisj.engine.ZoneStatus;
+import micropolisj.utilities.CityLoader;
 
 public class MainWindow extends JFrame implements CityListener, EarthquakeListener {
   static final ResourceBundle strings = ResourceBundle.getBundle("strings.GuiStrings");
@@ -727,8 +728,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
       int rv = fc.showOpenDialog(this);
       if (rv == JFileChooser.APPROVE_OPTION) {
         File file = fc.getSelectedFile();
-        Micropolis newEngine = new Micropolis();
-        newEngine.load(file);
+        Micropolis newEngine = CityLoader.loadCityFromFile(file);
         setEngine(newEngine);
         currentFile = file;
         makeClean();
