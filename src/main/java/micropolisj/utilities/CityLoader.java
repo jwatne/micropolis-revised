@@ -6,6 +6,9 @@ import micropolisj.engine.*;
 
 /** Loads Micropolis from a saved file. */
 public class CityLoader {
+
+  public static final double DOUBLE_64K = 65536.0;
+
   /**
    * Returns a Micropolis instance read from a file.
    *
@@ -108,20 +111,26 @@ public class CityLoader {
     int simSpeedAsInt = dis.readShort();
     micropolis.setSimSpeed(
         simSpeedAsInt >= 0 && simSpeedAsInt <= 4 ? Speed.values()[simSpeedAsInt] : Speed.NORMAL);
+    convertToPercentages(micropolis, dis);
+    checkAgainstRestraints(micropolis, evaluation);
+  }
 
+  private static void convertToPercentages(Micropolis micropolis, DataInput dis) throws IOException {
     // read budget numbers, convert them to percentages
     //
     long n = dis.readInt(); // 58,59... police percent
-    micropolis.setPolicePercent(n / 65536.0);
+    micropolis.setPolicePercent(n / DOUBLE_64K);
     n = dis.readInt(); // 60,61... fire percent
-    micropolis.setFirePercent(n / 65536.0);
+    micropolis.setFirePercent(n / DOUBLE_64K);
     n = dis.readInt(); // 62,63... road percent
-    micropolis.setRoadPercent(n / 65536.0);
+    micropolis.setRoadPercent(n / DOUBLE_64K);
 
     for (int i = 64; i < 120; i++) {
       dis.readShort();
     }
+  }
 
+  private static void checkAgainstRestraints(Micropolis micropolis, CityEval evaluation) {
     if (micropolis.getCityTime() < 0) {
       micropolis.setCityTime(0);
     }
