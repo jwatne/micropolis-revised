@@ -73,7 +73,7 @@ public class Simulator {
   }
 
   private static void handlePowerScan(Micropolis micropolis) {
-    micropolis.powerScan();
+    PowerScanner.powerScan(micropolis);
     micropolis.fireMapOverlayDataChanged();
   }
 

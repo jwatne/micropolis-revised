@@ -182,6 +182,6 @@ public class CityLoader {
       }
     }
 
-    micropolis.powerScan();
+    PowerScanner.powerScan(micropolis);
   }
 }

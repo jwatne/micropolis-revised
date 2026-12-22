@@ -18,7 +18,6 @@ import static micropolisj.engine.TileConstants.LASTZONE;
 import static micropolisj.engine.TileConstants.LHTHR;
 import static micropolisj.engine.TileConstants.LOMASK;
 import static micropolisj.engine.TileConstants.NUCLEAR;
-import static micropolisj.engine.TileConstants.POWERPLANT;
 import static micropolisj.engine.TileConstants.PWRBIT;
 import static micropolisj.engine.TileConstants.RADTILE;
 import static micropolisj.engine.TileConstants.RIVER;
@@ -27,7 +26,6 @@ import static micropolisj.engine.TileConstants.getDescriptionNumber;
 import static micropolisj.engine.TileConstants.getZoneSizeFor;
 import static micropolisj.engine.TileConstants.isArsonable;
 import static micropolisj.engine.TileConstants.isCombustible;
-import static micropolisj.engine.TileConstants.isConductive;
 import static micropolisj.engine.TileConstants.isFloodable;
 import static micropolisj.engine.TileConstants.isRiverEdge;
 import static micropolisj.engine.TileConstants.isVulnerable;
@@ -477,7 +475,7 @@ public class Micropolis {
     return xpos >= 0 && xpos < getWidth() && ypos >= 0 && ypos < getHeight();
   }
 
-  boolean hasPower(int x, int y) {
+  public boolean hasPower(int x, int y) {
     return powerMap[y][x];
   }
 
@@ -514,49 +512,6 @@ public class Micropolis {
         policeMap[y][x] = 0;
       }
     }
-  }
-
-  private boolean testForCond(CityLocation loc, int dir) {
-    int xsave = loc.getX();
-    int ysave = loc.getY();
-
-    boolean rv = false;
-    if (movePowerLocation(loc, dir)) {
-      char t = getTile(loc.getX(), loc.getY());
-      rv = isConductive(t) && t != NUCLEAR && t != POWERPLANT && !hasPower(loc.getX(), loc.getY());
-    }
-
-    loc.setX(xsave);
-    loc.setY(ysave);
-    return rv;
-  }
-
-  private boolean movePowerLocation(CityLocation loc, int dir) {
-    switch (dir) {
-      case 0:
-        if (loc.getY() > 0) {
-          loc.setY(loc.getY() - 1);
-          return true;
-        } else return false;
-      case 1:
-        if (loc.getX() + 1 < getWidth()) {
-          loc.setX(loc.getX() + 1);
-          return true;
-        } else return false;
-      case 2:
-        if (loc.getY() + 1 < getHeight()) {
-          loc.setY(loc.getY() + 1);
-          return true;
-        } else return false;
-      case 3:
-        if (loc.getX() > 0) {
-          loc.setX(loc.getX() - 1);
-          return true;
-        } else return false;
-      case 4:
-        return true;
-    }
-    return false;
   }
 
   /** Increase the traffic-density measurement at a particular spot. */
@@ -1610,7 +1565,7 @@ public class Micropolis {
     return sprites;
   }
 
-  public List<CityLocation> getPowerPlants() {
+  public Stack<CityLocation> getPowerPlants() {
     return powerPlants;
   }
 
@@ -1618,52 +1573,7 @@ public class Micropolis {
     return zoneCount;
   }
 
-  public void powerScan() {
-    // clear powerMap
-    for (boolean[] bb : powerMap) {
-      Arrays.fill(bb, false);
-    }
-
-    //
-    // Note: brownouts are based on total number of power plants, not the number
-    // of power plants connected to your city.
-    //
-
-    int maxPower = coalCount * 700 + nuclearCount * 2000;
-    int numPower = 0;
-
-    // This is kind of odd algorithm, but I haven't the heart to rewrite it at
-    // this time.
-
-    while (!powerPlants.isEmpty()) {
-      CityLocation loc = powerPlants.pop();
-
-      int aDir = 4;
-      int conNum;
-
-      do {
-        if (++numPower > maxPower) {
-          // trigger notification
-          MessageUtilities.sendMessage(MicropolisMessage.BROWNOUTS_REPORT, this);
-          return;
-        }
-
-        movePowerLocation(loc, aDir);
-        powerMap[loc.getY()][loc.getX()] = true;
-
-        conNum = 0;
-        int dir = 0;
-        while (dir < 4 && conNum < 2) {
-          if (testForCond(loc, dir)) {
-            conNum++;
-            aDir = dir;
-          }
-          dir++;
-        }
-        if (conNum > 1) {
-          powerPlants.add(new CityLocation(loc.getX(), loc.getY()));
-        }
-      } while (conNum != 0);
-    }
+  public boolean[][] getPowerMap() {
+    return powerMap;
   }
 }
