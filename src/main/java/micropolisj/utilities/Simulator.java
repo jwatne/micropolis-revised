@@ -57,7 +57,7 @@ public class Simulator {
         crimeScan(micropolis);
         break;
       case 14:
-        micropolis.popDenScan();
+        PopulationDensityScanner.popDenScan(micropolis);
         break;
       case 15:
         checkFireAndDisasters(micropolis);

@@ -10,27 +10,21 @@ package micropolisj.engine;
 
 import static micropolisj.engine.TileConstants.ALLBITS;
 import static micropolisj.engine.TileConstants.CHANNEL;
-import static micropolisj.engine.TileConstants.COMBASE;
 import static micropolisj.engine.TileConstants.DIRT;
 import static micropolisj.engine.TileConstants.FIRE;
 import static micropolisj.engine.TileConstants.FLOOD;
 import static micropolisj.engine.TileConstants.HHTHR;
-import static micropolisj.engine.TileConstants.INDBASE;
 import static micropolisj.engine.TileConstants.LASTZONE;
 import static micropolisj.engine.TileConstants.LHTHR;
 import static micropolisj.engine.TileConstants.LOMASK;
 import static micropolisj.engine.TileConstants.NUCLEAR;
-import static micropolisj.engine.TileConstants.PORTBASE;
 import static micropolisj.engine.TileConstants.POWERPLANT;
 import static micropolisj.engine.TileConstants.PWRBIT;
 import static micropolisj.engine.TileConstants.RADTILE;
-import static micropolisj.engine.TileConstants.RESCLR;
 import static micropolisj.engine.TileConstants.RIVER;
 import static micropolisj.engine.TileConstants.RUBBLE;
-import static micropolisj.engine.TileConstants.commercialZonePop;
 import static micropolisj.engine.TileConstants.getDescriptionNumber;
 import static micropolisj.engine.TileConstants.getZoneSizeFor;
-import static micropolisj.engine.TileConstants.industrialZonePop;
 import static micropolisj.engine.TileConstants.isArsonable;
 import static micropolisj.engine.TileConstants.isCombustible;
 import static micropolisj.engine.TileConstants.isConductive;
@@ -38,7 +32,6 @@ import static micropolisj.engine.TileConstants.isFloodable;
 import static micropolisj.engine.TileConstants.isRiverEdge;
 import static micropolisj.engine.TileConstants.isVulnerable;
 import static micropolisj.engine.TileConstants.isZoneCenter;
-import static micropolisj.engine.TileConstants.residentialZonePop;
 
 import java.util.*;
 import micropolisj.model.ZoneCount;
@@ -523,80 +516,6 @@ public class Micropolis {
     }
   }
 
-  private int computePopDen(int x, int y, char tile) {
-    if (tile == RESCLR) return doFreePop(x, y);
-
-    if (tile < COMBASE) return residentialZonePop(tile);
-
-    if (tile < INDBASE) return commercialZonePop(tile) * 8;
-
-    if (tile < PORTBASE) return industrialZonePop(tile) * 8;
-
-    return 0;
-  }
-
-  public void calculateCenterMass() {
-    popDenScan();
-  }
-
-  public void popDenScan() {
-    int xtot = 0;
-    int ytot = 0;
-    int zoneCount = 0;
-    int width = getWidth();
-    int height = getHeight();
-    int[][] tem = new int[(height + 1) / 2][(width + 1) / 2];
-
-    for (int x = 0; x < width; x++) {
-      for (int y = 0; y < height; y++) {
-        char tile = getTile(x, y);
-        if (isZoneCenter(tile)) {
-          int den = computePopDen(x, y, tile) * 8;
-          if (den > 254) den = 254;
-          tem[y / 2][x / 2] = den;
-          xtot += x;
-          ytot += y;
-          zoneCount++;
-        }
-      }
-    }
-
-    tem = doSmooth(tem);
-    tem = doSmooth(tem);
-    tem = doSmooth(tem);
-
-    for (int x = 0; x < (width + 1) / 2; x++) {
-      for (int y = 0; y < (height + 1) / 2; y++) {
-        popDensity[y][x] = 2 * tem[y][x];
-      }
-    }
-
-    distIntMarket(); // set ComRate
-
-    // find center of mass for city
-    if (zoneCount == 0) {
-      centerMassX = (width + 1) / 2;
-      centerMassY = (height + 1) / 2;
-    } else {
-      centerMassX = xtot / zoneCount;
-      centerMassY = ytot / zoneCount;
-    }
-
-    fireMapOverlayDataChanged(); // PDMAP
-    fireMapOverlayDataChanged(); // RGMAP
-  }
-
-  private void distIntMarket() {
-    for (int y = 0; y < comRate.length; y++) {
-      for (int x = 0; x < comRate[y].length; x++) {
-        int z = getDisCC(x * 4, y * 4);
-        z /= 4;
-        z = 64 - z;
-        comRate[y][x] = z;
-      }
-    }
-  }
-
   private boolean testForCond(CityLocation loc, int dir) {
     int xsave = loc.getX();
     int ysave = loc.getY();
@@ -809,7 +728,7 @@ public class Micropolis {
   }
 
   // counts the population in a certain type of residential zone
-  int doFreePop(int xpos, int ypos) {
+  public int doFreePop(int xpos, int ypos) {
     int count = 0;
 
     for (int x = xpos - 1; x <= xpos + 1; x++) {
@@ -932,32 +851,36 @@ public class Micropolis {
     this.cityPopulation = cityPopulation;
   }
 
-  public void setLastRoadTotal(final int lastRoadTotal) {
-    this.lastRoadTotal = lastRoadTotal;
-  }
-
-  public void setLastRailTotal(final int lastRailTotal) {
-    this.lastRailTotal = lastRailTotal;
-  }
-
   public int getLastRoadTotal() {
     return lastRoadTotal;
+  }
+
+  public void setLastRoadTotal(final int lastRoadTotal) {
+    this.lastRoadTotal = lastRoadTotal;
   }
 
   public int getLastRailTotal() {
     return lastRailTotal;
   }
 
+  public void setLastRailTotal(final int lastRailTotal) {
+    this.lastRailTotal = lastRailTotal;
+  }
+
   public int getLastTotalPop() {
     return lastTotalPop;
+  }
+
+  public void setLastTotalPop(int lastTotalPop) {
+    this.lastTotalPop = lastTotalPop;
   }
 
   public int getLastPoliceCount() {
     return lastPoliceCount;
   }
 
-  public void setLastTotalPop(int lastTotalPop) {
-    this.lastTotalPop = lastTotalPop;
+  public void setLastPoliceCount(final int lastPoliceCount) {
+    this.lastPoliceCount = lastPoliceCount;
   }
 
   public int getLastFireStationCount() {
@@ -966,10 +889,6 @@ public class Micropolis {
 
   public void setLastFireStationCount(final int lastFireStationCount) {
     this.lastFireStationCount = lastFireStationCount;
-  }
-
-  public void setLastPoliceCount(final int lastPoliceCount) {
-    this.lastPoliceCount = lastPoliceCount;
   }
 
   void makeSound(int x, int y, Sound sound) {
@@ -1339,8 +1258,16 @@ public class Micropolis {
     return centerMassX;
   }
 
+  public void setCenterMassX(final int centerMassX) {
+    this.centerMassX = centerMassX;
+  }
+
   public int getCenterMassY() {
     return centerMassY;
+  }
+
+  public void setCenterMassY(final int centerMassY) {
+    this.centerMassY = centerMassY;
   }
 
   public int getCityTax() {

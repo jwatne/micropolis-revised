@@ -43,6 +43,7 @@ import micropolisj.engine.MapListener;
 import micropolisj.engine.MapState;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.Sprite;
+import micropolisj.utilities.PopulationDensityScanner;
 
 public class OverlayMapView extends JComponent implements Scrollable, MapListener {
   private static final int TILE_WIDTH = 3;
@@ -154,7 +155,7 @@ public class OverlayMapView extends JComponent implements Scrollable, MapListene
 
     invalidate(); // map size may have changed
     repaint();
-    engine.calculateCenterMass();
+    PopulationDensityScanner.calculateCenterMass(engine);
     dragViewToCityCenter();
   }
 
@@ -450,7 +451,7 @@ public class OverlayMapView extends JComponent implements Scrollable, MapListene
   @Override
   public void wholeMapChanged() {
     repaint();
-    engine.calculateCenterMass();
+    PopulationDensityScanner.calculateCenterMass(engine);
     dragViewToCityCenter();
   }
 
