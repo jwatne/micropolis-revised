@@ -43,7 +43,6 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.InputMap;
-import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -67,7 +66,6 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import micropolisj.engine.CityListener;
 import micropolisj.engine.CityLocation;
 import micropolisj.engine.CityRect;
-import micropolisj.engine.Disaster;
 import micropolisj.engine.EarthquakeListener;
 import micropolisj.engine.GameLevel;
 import micropolisj.engine.MapState;
@@ -79,16 +77,16 @@ import micropolisj.engine.Speed;
 import micropolisj.engine.ToolResult;
 import micropolisj.engine.ToolStroke;
 import micropolisj.engine.ZoneStatus;
-import micropolisj.utilities.CityLoader;
 import micropolisj.utilities.CitySaver;
+import micropolisj.utilities.MenuGenerator;
 
 public class MainWindow extends JFrame implements CityListener, EarthquakeListener {
-  static final ResourceBundle strings = ResourceBundle.getBundle("strings.GuiStrings");
-  static final String EXTENSION = "cty";
-  private static final ImageIcon appIcon =
+  public static final ResourceBundle STRINGS = ResourceBundle.getBundle("strings.GuiStrings");
+  public static final String EXTENSION = "cty";
+  public static final ImageIcon APP_ICON =
       new ImageIcon(Objects.requireNonNull(MainWindow.class.getResource("/micropolism.png")));
-  private static final String PRODUCT_NAME = strings.getString("PRODUCT");
-  private static final String SOUNDS_PREF = "enable_sounds";
+  private static final String PRODUCT_NAME = STRINGS.getString("PRODUCT");
+  public static final String SOUNDS_PREF = "enable_sounds";
 
   private final MicropolisDrawingArea drawingArea;
   private final JScrollPane drawingAreaScroll;
@@ -134,7 +132,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   }
 
   private MainWindow(Micropolis engine) {
-    setIconImage(appIcon.getImage());
+    setIconImage(APP_ICON.getImage());
 
     this.engine = engine;
 
@@ -145,7 +143,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     drawingAreaScroll = new JScrollPane(drawingArea);
     mainArea.add(drawingAreaScroll);
 
-    makeMenu();
+    MenuGenerator.makeMenu(this);
     JToolBar tb = makeToolbar();
     mainArea.add(tb, BorderLayout.LINE_START);
 
@@ -193,8 +191,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     JMenuBar mapMenu = new JMenuBar();
     mapViewContainer.add(mapMenu, BorderLayout.PAGE_START);
 
-    JMenu zonesMenu = new JMenu(strings.getString("menu.zones"));
-    setupKeys(zonesMenu, "menu.zones");
+    JMenu zonesMenu = new JMenu(STRINGS.getString("menu.zones"));
+    setupMenuKeys(zonesMenu, "menu.zones");
     mapMenu.add(zonesMenu);
 
     zonesMenu.add(makeMapStateMenuItem("menu.zones.ALL", MapState.ALL));
@@ -203,8 +201,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     zonesMenu.add(makeMapStateMenuItem("menu.zones.INDUSTRIAL", MapState.INDUSTRIAL));
     zonesMenu.add(makeMapStateMenuItem("menu.zones.TRANSPORT", MapState.TRANSPORT));
 
-    JMenu overlaysMenu = new JMenu(strings.getString("menu.overlays"));
-    setupKeys(overlaysMenu, "menu.overlays");
+    JMenu overlaysMenu = new JMenu(STRINGS.getString("menu.overlays"));
+    setupMenuKeys(overlaysMenu, "menu.overlays");
     mapMenu.add(overlaysMenu);
 
     overlaysMenu.add(makeMapStateMenuItem("menu.overlays.POPDEN_OVERLAY", MapState.POPDEN_OVERLAY));
@@ -287,26 +285,38 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     makeClean();
   }
 
-  private static void setupKeys(JMenu menu, String prefix) {
-    if (strings.containsKey(prefix + ".key")) {
-      String mnemonic = strings.getString(prefix + ".key");
+  /**
+   * Sets up keys for menus.
+   *
+   * @param menu the menu to which the prefix is added.
+   * @param prefix the mnemonic for the menu entry.
+   */
+  public static void setupMenuKeys(JMenu menu, String prefix) {
+    if (STRINGS.containsKey(prefix + ".key")) {
+      String mnemonic = STRINGS.getString(prefix + ".key");
       menu.setMnemonic(KeyStroke.getKeyStroke(mnemonic).getKeyCode());
     }
   }
 
-  private static void setupKeys(JMenuItem menuItem, String prefix) {
-    if (strings.containsKey(prefix + ".key")) {
-      String mnemonic = strings.getString(prefix + ".key");
+  /**
+   * Sets up mnemonic keys for items on menus.
+   *
+   * @param menuItem the menu item to which the mnemonic is assigned.
+   * @param prefix the mnemonic for the menu item.
+   */
+  public static void setupMenuItemKeys(JMenuItem menuItem, String prefix) {
+    if (STRINGS.containsKey(prefix + ".key")) {
+      String mnemonic = STRINGS.getString(prefix + ".key");
       menuItem.setMnemonic(KeyStroke.getKeyStroke(mnemonic).getKeyCode());
     }
-    if (strings.containsKey(prefix + ".shortcut")) {
-      String shortcut = strings.getString(prefix + ".shortcut");
+    if (STRINGS.containsKey(prefix + ".shortcut")) {
+      String shortcut = STRINGS.getString(prefix + ".shortcut");
       menuItem.setAccelerator(KeyStroke.getKeyStroke(shortcut));
     }
   }
 
   static String formatFunds(int funds) {
-    return MessageFormat.format(strings.getString("funds"), funds);
+    return MessageFormat.format(STRINGS.getString("funds"), funds);
   }
 
   static String formatGameDate(int cityTime) {
@@ -314,10 +324,62 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     //noinspection MagicConstant
     c.set(1900 + cityTime / 48, (cityTime % 48) / 4, cityTime % 4 * 7 + 1);
 
-    return MessageFormat.format(strings.getString("citytime"), c.getTime());
+    return MessageFormat.format(STRINGS.getString("citytime"), c.getTime());
   }
 
-  public void setEngine(Micropolis newEngine) {
+  public void setDifficultyMenuItems(final Map<Integer, JMenuItem> difficultyMenuItems) {
+    this.difficultyMenuItems = difficultyMenuItems;
+  }
+
+  public void setAutoBudgetMenuItem(final JMenuItem autoBudgetMenuItem) {
+    this.autoBudgetMenuItem = autoBudgetMenuItem;
+  }
+
+  public void setAutoBulldozeMenuItem(final JMenuItem autoBulldozeMenuItem) {
+    this.autoBulldozeMenuItem = autoBulldozeMenuItem;
+  }
+
+  public void setDisastersMenuItem(final JMenuItem disastersMenuItem) {
+    this.disastersMenuItem = disastersMenuItem;
+  }
+
+  public void setSoundsMenuItem(final JMenuItem soundsMenuItem) {
+    this.soundsMenuItem = soundsMenuItem;
+  }
+
+  public void setPriorityMenuItems(final Map<Speed, JMenuItem> priorityMenuItems) {
+    this.priorityMenuItems = priorityMenuItems;
+  }
+
+  public void setDirty1(final boolean dirty1) {
+    this.dirty1 = dirty1;
+  }
+
+  public boolean isDoSounds() {
+    return doSounds;
+  }
+
+  public void setDoSounds(final boolean doSounds) {
+    this.doSounds = doSounds;
+  }
+
+  public MessagesPane getMessagesPane() {
+    return messagesPane;
+  }
+
+  public EvaluationPane getEvaluationPane() {
+    return evaluationPane;
+  }
+
+  public GraphsPane getGraphsPane() {
+    return graphsPane;
+  }
+
+  public Micropolis getEngine() {
+    return engine;
+  }
+
+  public void setEngine(final Micropolis newEngine) {
     if (engine != null) { // old engine
       engine.removeListener(this);
       engine.removeEarthquakeListener(this);
@@ -369,7 +431,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     return System.currentTimeMillis() - lastSavedTime > 30000L;
   }
 
-  private boolean maybeSaveCity() {
+  public boolean maybeSaveCity() {
     if (needsSaved()) {
       boolean timerEnabled = isTimerActive();
       if (timerEnabled) {
@@ -380,7 +442,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
         int rv =
             JOptionPane.showConfirmDialog(
                 this,
-                strings.getString("main.save_query"),
+                STRINGS.getString("main.save_query"),
                 PRODUCT_NAME,
                 JOptionPane.YES_NO_CANCEL_OPTION,
                 JOptionPane.WARNING_MESSAGE);
@@ -401,7 +463,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     return true;
   }
 
-  private void closeWindow() {
+  public void closeWindow() {
     if (maybeSaveCity()) {
       dispose();
     }
@@ -420,230 +482,26 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     c0.anchor = GridBagConstraints.LINE_START;
     c1.anchor = GridBagConstraints.LINE_END;
 
-    pane.add(new JLabel(strings.getString("main.date_label")), c0);
+    pane.add(new JLabel(STRINGS.getString("main.date_label")), c0);
     dateLbl = new JLabel();
     pane.add(dateLbl, c1);
 
     c0.gridy = c1.gridy = 1;
 
-    pane.add(new JLabel(strings.getString("main.funds_label")), c0);
+    pane.add(new JLabel(STRINGS.getString("main.funds_label")), c0);
     fundsLbl = new JLabel();
     pane.add(fundsLbl, c1);
 
     c0.gridy = c1.gridy = 2;
 
-    pane.add(new JLabel(strings.getString("main.population_label")), c0);
+    pane.add(new JLabel(STRINGS.getString("main.population_label")), c0);
     popLbl = new JLabel();
     pane.add(popLbl, c1);
 
     return pane;
   }
 
-  private void makeMenu() {
-    JMenuBar menuBar = new JMenuBar();
-
-    JMenu gameMenu = new JMenu(strings.getString("menu.game"));
-    setupKeys(gameMenu, "menu.game");
-    menuBar.add(gameMenu);
-
-    JMenuItem menuItem;
-    menuItem = new JMenuItem(strings.getString("menu.game.new"));
-    setupKeys(menuItem, "menu.game.new");
-    menuItem.addActionListener(wrapActionListener(_ -> onNewCityClicked()));
-    gameMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.game.load"));
-    setupKeys(menuItem, "menu.game.load");
-    menuItem.addActionListener(wrapActionListener(_ -> onLoadGameClicked()));
-    gameMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.game.save"));
-    setupKeys(menuItem, "menu.game.save");
-    menuItem.addActionListener(wrapActionListener(_ -> onSaveCityClicked()));
-    gameMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.game.save_as"));
-    setupKeys(menuItem, "menu.game.save_as");
-    menuItem.addActionListener(wrapActionListener(_ -> onSaveCityAsClicked()));
-    gameMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.game.exit"));
-    setupKeys(menuItem, "menu.game.exit");
-    menuItem.addActionListener(wrapActionListener(_ -> closeWindow()));
-    gameMenu.add(menuItem);
-
-    JMenu optionsMenu = new JMenu(strings.getString("menu.options"));
-    setupKeys(optionsMenu, "menu.options");
-    menuBar.add(optionsMenu);
-
-    JMenu levelMenu = new JMenu(strings.getString("menu.difficulty"));
-    setupKeys(levelMenu, "menu.difficulty");
-    optionsMenu.add(levelMenu);
-
-    difficultyMenuItems = new HashMap<>();
-    for (int i = GameLevel.MIN_LEVEL; i <= GameLevel.MAX_LEVEL; i++) {
-      int level = i;
-      menuItem = new JRadioButtonMenuItem(strings.getString("menu.difficulty." + level));
-      setupKeys(menuItem, "menu.difficulty." + level);
-      menuItem.addActionListener(wrapActionListener(_ -> onDifficultyClicked(level)));
-      levelMenu.add(menuItem);
-      difficultyMenuItems.put(level, menuItem);
-    }
-
-    autoBudgetMenuItem = new JCheckBoxMenuItem(strings.getString("menu.options.auto_budget"));
-    setupKeys(autoBudgetMenuItem, "menu.options.auto_budget");
-    autoBudgetMenuItem.addActionListener(wrapActionListener(_ -> onAutoBudgetClicked()));
-    optionsMenu.add(autoBudgetMenuItem);
-
-    autoBulldozeMenuItem = new JCheckBoxMenuItem(strings.getString("menu.options.auto_bulldoze"));
-    setupKeys(autoBulldozeMenuItem, "menu.options.auto_bulldoze");
-    autoBulldozeMenuItem.addActionListener(wrapActionListener(_ -> onAutoBulldozeClicked()));
-    optionsMenu.add(autoBulldozeMenuItem);
-
-    disastersMenuItem = new JCheckBoxMenuItem(strings.getString("menu.options.disasters"));
-    setupKeys(disastersMenuItem, "menu.options.disasters");
-    disastersMenuItem.addActionListener(wrapActionListener(_ -> onDisastersClicked()));
-    optionsMenu.add(disastersMenuItem);
-
-    soundsMenuItem = new JCheckBoxMenuItem(strings.getString("menu.options.sound"));
-    setupKeys(soundsMenuItem, "menu.options.sound");
-    soundsMenuItem.addActionListener(wrapActionListener(_ -> onSoundClicked()));
-    optionsMenu.add(soundsMenuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.options.zoom_in"));
-    setupKeys(menuItem, "menu.options.zoom_in");
-    menuItem.addActionListener(wrapActionListener(_ -> doZoom(1)));
-    optionsMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.options.zoom_out"));
-    setupKeys(menuItem, "menu.options.zoom_out");
-    menuItem.addActionListener(wrapActionListener(_ -> doZoom(-1)));
-    optionsMenu.add(menuItem);
-
-    JMenu disastersMenu = new JMenu(strings.getString("menu.disasters"));
-    setupKeys(disastersMenu, "menu.disasters");
-    menuBar.add(disastersMenu);
-
-    menuItem = new JMenuItem(strings.getString("menu.disasters.MONSTER"));
-    setupKeys(menuItem, "menu.disasters.MONSTER");
-    menuItem.addActionListener(wrapActionListener(_ -> onInvokeDisasterClicked(Disaster.MONSTER)));
-    disastersMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.disasters.FIRE"));
-    setupKeys(menuItem, "menu.disasters.FIRE");
-    menuItem.addActionListener(wrapActionListener(_ -> onInvokeDisasterClicked(Disaster.FIRE)));
-    disastersMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.disasters.FLOOD"));
-    setupKeys(menuItem, "menu.disasters.FLOOD");
-    menuItem.addActionListener(wrapActionListener(_ -> onInvokeDisasterClicked(Disaster.FLOOD)));
-    disastersMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.disasters.MELTDOWN"));
-    setupKeys(menuItem, "menu.disasters.MELTDOWN");
-    menuItem.addActionListener(wrapActionListener(_ -> onInvokeDisasterClicked(Disaster.MELTDOWN)));
-    disastersMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.disasters.TORNADO"));
-    setupKeys(menuItem, "menu.disasters.TORNADO");
-    menuItem.addActionListener(wrapActionListener(_ -> onInvokeDisasterClicked(Disaster.TORNADO)));
-    disastersMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.disasters.EARTHQUAKE"));
-    setupKeys(menuItem, "menu.disasters.EARTHQUAKE");
-    menuItem.addActionListener(
-        wrapActionListener(_ -> onInvokeDisasterClicked(Disaster.EARTHQUAKE)));
-    disastersMenu.add(menuItem);
-
-    JMenu priorityMenu = new JMenu(strings.getString("menu.speed"));
-    setupKeys(priorityMenu, "menu.speed");
-    menuBar.add(priorityMenu);
-
-    priorityMenuItems = new EnumMap<>(Speed.class);
-    menuItem = new JRadioButtonMenuItem(strings.getString("menu.speed.SUPER_FAST"));
-    setupKeys(menuItem, "menu.speed.SUPER_FAST");
-    menuItem.addActionListener(wrapActionListener(_ -> onPriorityClicked(Speed.SUPER_FAST)));
-    priorityMenu.add(menuItem);
-    priorityMenuItems.put(Speed.SUPER_FAST, menuItem);
-
-    menuItem = new JRadioButtonMenuItem(strings.getString("menu.speed.FAST"));
-    setupKeys(menuItem, "menu.speed.FAST");
-    menuItem.addActionListener(wrapActionListener(_ -> onPriorityClicked(Speed.FAST)));
-    priorityMenu.add(menuItem);
-    priorityMenuItems.put(Speed.FAST, menuItem);
-
-    menuItem = new JRadioButtonMenuItem(strings.getString("menu.speed.NORMAL"));
-    setupKeys(menuItem, "menu.speed.NORMAL");
-    menuItem.addActionListener(wrapActionListener(_ -> onPriorityClicked(Speed.NORMAL)));
-    priorityMenu.add(menuItem);
-    priorityMenuItems.put(Speed.NORMAL, menuItem);
-
-    menuItem = new JRadioButtonMenuItem(strings.getString("menu.speed.SLOW"));
-    setupKeys(menuItem, "menu.speed.SLOW");
-    menuItem.addActionListener(wrapActionListener(_ -> onPriorityClicked(Speed.SLOW)));
-    priorityMenu.add(menuItem);
-    priorityMenuItems.put(Speed.SLOW, menuItem);
-
-    menuItem = new JRadioButtonMenuItem(strings.getString("menu.speed.PAUSED"));
-    setupKeys(menuItem, "menu.speed.PAUSED");
-    menuItem.addActionListener(wrapActionListener(_ -> onPriorityClicked(Speed.PAUSED)));
-    priorityMenu.add(menuItem);
-    priorityMenuItems.put(Speed.PAUSED, menuItem);
-
-    JMenu windowsMenu = new JMenu(strings.getString("menu.windows"));
-    setupKeys(windowsMenu, "menu.windows");
-    menuBar.add(windowsMenu);
-
-    menuItem = new JMenuItem(strings.getString("menu.windows.budget"));
-    setupKeys(menuItem, "menu.windows.budget");
-    menuItem.addActionListener(wrapActionListener(_ -> onViewBudgetClicked()));
-    windowsMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.windows.evaluation"));
-    setupKeys(menuItem, "menu.windows.evaluation");
-    menuItem.addActionListener(wrapActionListener(_ -> onViewEvaluationClicked()));
-    windowsMenu.add(menuItem);
-
-    menuItem = new JMenuItem(strings.getString("menu.windows.graph"));
-    setupKeys(menuItem, "menu.windows.graph");
-    menuItem.addActionListener(wrapActionListener(_ -> onViewGraphClicked()));
-    windowsMenu.add(menuItem);
-
-    JMenu helpMenu = new JMenu(strings.getString("menu.help"));
-    setupKeys(helpMenu, "menu.help");
-    menuBar.add(helpMenu);
-
-    menuItem = new JMenuItem(strings.getString("menu.help.about"));
-    setupKeys(menuItem, "menu.help.about");
-    menuItem.addActionListener(wrapActionListener(_ -> onAboutClicked()));
-    helpMenu.add(menuItem);
-
-    setJMenuBar(menuBar);
-  }
-
-  private void onAutoBudgetClicked() {
-    dirty1 = true;
-    engine.toggleAutoBudget();
-  }
-
-  private void onAutoBulldozeClicked() {
-    dirty1 = true;
-    engine.toggleAutoBulldoze();
-  }
-
-  private void onDisastersClicked() {
-    dirty1 = true;
-    engine.toggleDisasters();
-  }
-
-  private void onSoundClicked() {
-    doSounds = !doSounds;
-    Preferences prefs = Preferences.userNodeForPackage(MainWindow.class);
-    prefs.putBoolean(SOUNDS_PREF, doSounds);
-    reloadOptions();
-  }
-
-  void makeClean() {
+  public void makeClean() {
     dirty1 = false;
     dirty2 = false;
     lastSavedTime = System.currentTimeMillis();
@@ -652,9 +510,9 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
       if (fileName.endsWith("." + EXTENSION)) {
         fileName = fileName.substring(0, fileName.length() - 1 - EXTENSION.length());
       }
-      setTitle(MessageFormat.format(strings.getString("main.caption_named_city"), fileName));
+      setTitle(MessageFormat.format(STRINGS.getString("main.caption_named_city"), fileName));
     } else {
-      setTitle(strings.getString("main.caption_unnamed_city"));
+      setTitle(STRINGS.getString("main.caption_unnamed_city"));
     }
   }
 
@@ -670,7 +528,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     } catch (IOException e) {
       e.printStackTrace(System.err);
       JOptionPane.showMessageDialog(
-          this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
+          this, e, STRINGS.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
       return false;
     }
   }
@@ -683,7 +541,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     try {
       JFileChooser fc = new JFileChooser();
       FileNameExtensionFilter filter1 =
-          new FileNameExtensionFilter(strings.getString("cty_file"), EXTENSION);
+          new FileNameExtensionFilter(STRINGS.getString("cty_file"), EXTENSION);
       fc.setFileFilter(filter1);
       int rv = fc.showSaveDialog(this);
       if (rv == JFileChooser.APPROVE_OPTION) {
@@ -699,7 +557,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     } catch (Exception e) {
       e.printStackTrace(System.err);
       JOptionPane.showMessageDialog(
-          this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
+          this, e, STRINGS.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
     } finally {
       if (timerEnabled) {
         startTimer();
@@ -708,56 +566,18 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     return false;
   }
 
-  private void onLoadGameClicked() {
-    // check if user wants to save their current city
-    if (!maybeSaveCity()) {
-      return;
-    }
-
-    boolean timerEnabled = isTimerActive();
-    if (timerEnabled) {
-      stopTimer();
-    }
-
-    try {
-      JFileChooser fc = new JFileChooser();
-      FileNameExtensionFilter filter1 =
-          new FileNameExtensionFilter(strings.getString("cty_file"), EXTENSION);
-      fc.setFileFilter(filter1);
-
-      assert !isTimerActive();
-
-      int rv = fc.showOpenDialog(this);
-      if (rv == JFileChooser.APPROVE_OPTION) {
-        File file = fc.getSelectedFile();
-        Micropolis newEngine = CityLoader.loadCityFromFile(file);
-        setEngine(newEngine);
-        currentFile = file;
-        makeClean();
-      }
-    } catch (Exception e) {
-      e.printStackTrace(System.err);
-      JOptionPane.showMessageDialog(
-          this, e, strings.getString("main.error_caption"), JOptionPane.ERROR_MESSAGE);
-    } finally {
-      if (timerEnabled) {
-        startTimer();
-      }
-    }
-  }
-
   private JToggleButton makeToolBtn(MicropolisTool tool) {
     String iconName =
-        strings.containsKey("tool." + tool.name() + ".icon")
-            ? strings.getString("tool." + tool.name() + ".icon")
+        STRINGS.containsKey("tool." + tool.name() + ".icon")
+            ? STRINGS.getString("tool." + tool.name() + ".icon")
             : "/graphics/tools/" + tool.name().toLowerCase(Locale.ENGLISH) + ".png";
     String iconSelectedName =
-        strings.containsKey("tool." + tool.name() + ".selected_icon")
-            ? strings.getString("tool." + tool.name() + ".selected_icon")
+        STRINGS.containsKey("tool." + tool.name() + ".selected_icon")
+            ? STRINGS.getString("tool." + tool.name() + ".selected_icon")
             : iconName;
     String tipText =
-        strings.containsKey("tool." + tool.name() + ".tip")
-            ? strings.getString("tool." + tool.name() + ".tip")
+        STRINGS.containsKey("tool." + tool.name() + ".tip")
+            ? STRINGS.getString("tool." + tool.name() + ".tip")
             : tool.name();
 
     JToggleButton btn = new JToggleButton();
@@ -776,7 +596,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     toolButtons = new EnumMap<>(MicropolisTool.class);
 
     JToolBar toolBar =
-        new JToolBar(strings.getString("main.tools_caption"), SwingConstants.VERTICAL);
+        new JToolBar(STRINGS.getString("main.tools_caption"), SwingConstants.VERTICAL);
     toolBar.setFloatable(false);
     toolBar.setRollover(false);
 
@@ -870,18 +690,12 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     currentTool = newTool;
 
     currentToolLbl.setText(
-        strings.containsKey("tool." + currentTool.name() + ".name")
-            ? strings.getString("tool." + currentTool.name() + ".name")
+        STRINGS.containsKey("tool." + currentTool.name() + ".name")
+            ? STRINGS.getString("tool." + currentTool.name() + ".name")
             : currentTool.name());
 
     int cost = currentTool.getCost();
     currentToolCostLbl.setText(cost != 0 ? formatFunds(cost) : " ");
-  }
-
-  private void onNewCityClicked() {
-    if (maybeSaveCity()) {
-      doNewCity(false);
-    }
   }
 
   public void doNewCity(boolean firstTime) {
@@ -919,7 +733,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     }
   }
 
-  private void doZoom(int dir) {
+  public void doZoom(int dir) {
     Rectangle rect = drawingAreaScroll.getViewport().getViewRect();
     doZoom(dir, new Point(rect.x + rect.width / 2, rect.y + rect.height / 2));
   }
@@ -931,7 +745,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     popLbl.setText(nf.format(engine.getCityPopulation()));
   }
 
-  private void startTimer() {
+  public void startTimer() {
     Micropolis engine = this.engine;
     int count = engine.getSimSpeed().simStepsPerUpdate;
 
@@ -974,7 +788,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     simTimer.start();
   }
 
-  private ActionListener wrapActionListener(ActionListener actionListener) {
+  public ActionListener wrapActionListener(final ActionListener actionListener) {
     return evt -> {
       try {
         actionListener.actionPerformed(evt);
@@ -1001,26 +815,26 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
         JOptionPane.showOptionDialog(
             this,
             e,
-            strings.getString("main.error_unexpected"),
+            STRINGS.getString("main.error_unexpected"),
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.ERROR_MESSAGE,
             null,
             new String[] {
-              strings.getString("main.error_show_stacktrace"),
-              strings.getString("main.error_close"),
-              strings.getString("main.error_shutdown")
+              STRINGS.getString("main.error_show_stacktrace"),
+              STRINGS.getString("main.error_close"),
+              STRINGS.getString("main.error_shutdown")
             },
             1);
     if (rv == 0) {
       JOptionPane.showMessageDialog(
-          this, detailsPane, strings.getString("main.error_unexpected"), JOptionPane.ERROR_MESSAGE);
+          this, detailsPane, STRINGS.getString("main.error_unexpected"), JOptionPane.ERROR_MESSAGE);
     }
     if (rv == 2) {
       rv =
           JOptionPane.showConfirmDialog(
               this,
-              strings.getString("error.shutdown_query"),
-              strings.getString("main.error_unexpected"),
+              STRINGS.getString("error.shutdown_query"),
+              STRINGS.getString("main.error_unexpected"),
               JOptionPane.OK_CANCEL_OPTION,
               JOptionPane.WARNING_MESSAGE);
       if (rv == JOptionPane.OK_OPTION) {
@@ -1045,7 +859,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     currentEarthquake = null;
   }
 
-  private void stopTimer() {
+  public void stopTimer() {
     assert isTimerActive();
 
     if (simTimer != null) {
@@ -1058,49 +872,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     }
   }
 
-  private boolean isTimerActive() {
+  public boolean isTimerActive() {
     return simTimer != null || shakeTimer != null;
-  }
-
-  private void onDifficultyClicked(int newDifficulty) {
-    engine.setGameLevel(newDifficulty);
-  }
-
-  private void onPriorityClicked(Speed newSpeed) {
-    if (isTimerActive()) {
-      stopTimer();
-    }
-
-    engine.setSpeed(newSpeed);
-    startTimer();
-  }
-
-  private void onInvokeDisasterClicked(Disaster disaster) {
-    dirty1 = true;
-    switch (disaster) {
-      case FIRE:
-        engine.makeFire();
-        break;
-      case FLOOD:
-        engine.makeFlood();
-        break;
-      case MONSTER:
-        engine.makeMonster();
-        break;
-      case MELTDOWN:
-        if (!engine.makeMeltdown()) {
-          messagesPane.appendCityMessage(MicropolisMessage.NO_NUCLEAR_PLANTS);
-        }
-        break;
-      case TORNADO:
-        engine.makeTornado();
-        break;
-      case EARTHQUAKE:
-        engine.makeEarthquake();
-        break;
-      default:
-        assert false; // unknown disaster
-    }
   }
 
   private void reloadFunds() {
@@ -1126,7 +899,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     reloadOptions();
   }
 
-  private void reloadOptions() {
+  public void reloadOptions() {
     autoBudgetMenuItem.setSelected(engine.isAutoBudget());
     autoBulldozeMenuItem.setSelected(engine.isAutoBulldoze());
     disastersMenuItem.setSelected(engine.hasDisaster());
@@ -1168,19 +941,6 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     }
   }
 
-  private void onViewBudgetClicked() {
-    dirty1 = true;
-    showBudgetWindow();
-  }
-
-  private void onViewEvaluationClicked() {
-    evaluationPane.setVisible(true);
-  }
-
-  private void onViewGraphClicked() {
-    graphsPane.setVisible(true);
-  }
-
   private void showAutoBudget() {
     if (toolStroke == null) {
       showBudgetWindow();
@@ -1189,7 +949,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     }
   }
 
-  private void showBudgetWindow() {
+  public void showBudgetWindow() {
     boolean timerEnabled = isTimerActive();
     if (timerEnabled) {
       stopTimer();
@@ -1205,9 +965,9 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   }
 
   private JMenuItem makeMapStateMenuItem(String stringPrefix, MapState state) {
-    String caption = strings.getString(stringPrefix);
+    String caption = STRINGS.getString(stringPrefix);
     JMenuItem menuItem = new JRadioButtonMenuItem(caption);
-    setupKeys(menuItem, stringPrefix);
+    setupMenuItemKeys(menuItem, stringPrefix);
     menuItem.addActionListener(_ -> setMapState(state));
     mapStateMenuItems.put(state, menuItem);
     return menuItem;
@@ -1223,8 +983,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private void setMapLegend(MapState state) {
     String key = "legend_image." + state.name();
     java.net.URL iconUrl = null;
-    if (strings.containsKey(key)) {
-      String iconName = strings.getString(key);
+    if (STRINGS.containsKey(key)) {
+      String iconName = STRINGS.getString(key);
       iconUrl = MainWindow.class.getResource(iconName);
     }
     if (iconUrl != null) {
@@ -1234,17 +994,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     }
   }
 
-  private void onAboutClicked() {
-    String version = getClass().getPackage().getImplementationVersion();
-    String versionStr = MessageFormat.format(strings.getString("main.version_string"), version);
-    versionStr = versionStr.replace("%java.version%", System.getProperty("java.version"));
-    versionStr = versionStr.replace("%java.vendor%", System.getProperty("java.vendor"));
-
-    JLabel appNameLbl = new JLabel(versionStr);
-    JLabel appDetailsLbl = new JLabel(strings.getString("main.about_text"));
-    JComponent[] inputs = {appNameLbl, appDetailsLbl};
-    JOptionPane.showMessageDialog(
-        this, inputs, strings.getString("main.about_caption"), JOptionPane.PLAIN_MESSAGE, appIcon);
+  public File getCurrentFile() {
+    return currentFile;
   }
 
   public void setCurrentFile(File currentFile) {

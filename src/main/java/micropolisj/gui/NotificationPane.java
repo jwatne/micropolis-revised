@@ -33,7 +33,7 @@ import micropolisj.engine.ZoneStatus;
 public class NotificationPane extends JPanel {
   private static final Dimension VIEWPORT_SIZE = new Dimension(160, 160);
   private static final Color QUERY_COLOR = new Color(255, 165, 0);
-  private static final ResourceBundle strings = MainWindow.strings;
+  private static final ResourceBundle strings = MainWindow.STRINGS;
   private static final ResourceBundle mstrings = ResourceBundle.getBundle("strings.CityMessages");
   private static final ResourceBundle s_strings =
       ResourceBundle.getBundle("strings.StatusMessages");
@@ -54,7 +54,7 @@ public class NotificationPane extends JPanel {
     add(headerLbl, BorderLayout.PAGE_START);
 
     JButton dismissBtn = new JButton(strings.getString("notification.dismiss"));
-    dismissBtn.addActionListener(evt -> onDismissClicked());
+    dismissBtn.addActionListener(_ -> onDismissClicked());
     add(dismissBtn, BorderLayout.PAGE_END);
 
     mainPane = new JPanel(new BorderLayout());

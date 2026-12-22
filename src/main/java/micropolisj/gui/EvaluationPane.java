@@ -34,7 +34,7 @@ import micropolisj.engine.Sound;
 
 public class EvaluationPane extends JPanel implements CityListener {
   private static final ResourceBundle cstrings = ResourceBundle.getBundle("strings.CityStrings");
-  private static final ResourceBundle gstrings = MainWindow.strings;
+  private static final ResourceBundle gstrings = MainWindow.STRINGS;
   private Micropolis engine;
   private JLabel yesLbl;
   private JLabel noLbl;
@@ -52,7 +52,7 @@ public class EvaluationPane extends JPanel implements CityListener {
     super(new BorderLayout());
 
     JButton dismissBtn = new JButton(gstrings.getString("dismiss-evaluation"));
-    dismissBtn.addActionListener(evt -> onDismissClicked());
+    dismissBtn.addActionListener(_ -> onDismissClicked());
     add(dismissBtn, BorderLayout.PAGE_END);
 
     Box b1 = new Box(BoxLayout.LINE_AXIS);

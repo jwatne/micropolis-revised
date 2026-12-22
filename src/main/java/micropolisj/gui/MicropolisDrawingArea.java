@@ -44,7 +44,7 @@ import micropolisj.engine.ToolPreview;
 public class MicropolisDrawingArea extends JComponent implements Scrollable, MapListener {
   static final int SHAKE_STEPS = 40;
   private static final Dimension PREFERRED_VIEWPORT_SIZE = new Dimension(640, 640);
-  private static final ResourceBundle strings = MainWindow.strings;
+  private static final ResourceBundle strings = MainWindow.STRINGS;
   private static final int DEFAULT_TILE_SIZE = 16;
   private final Collection<Point> unpoweredZones = new HashSet<>();
   private Micropolis m;

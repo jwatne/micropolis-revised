@@ -36,7 +36,7 @@ import micropolisj.engine.MicropolisMessage;
 import micropolisj.engine.Sound;
 
 public class GraphsPane extends JPanel implements CityListener {
-  private static final ResourceBundle strings = MainWindow.strings;
+  private static final ResourceBundle strings = MainWindow.STRINGS;
   private static final int LEFT_MARGIN = 4;
   private static final int RIGHT_MARGIN = 4;
   private static final int TOP_MARGIN = 2;

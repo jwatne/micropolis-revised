@@ -44,7 +44,7 @@ import micropolisj.engine.Speed;
 import micropolisj.utilities.BudgetGenerator;
 
 public class BudgetDialog extends JDialog {
-  private static final ResourceBundle strings = MainWindow.strings;
+  private static final ResourceBundle strings = MainWindow.STRINGS;
   private final Micropolis engine;
   private final JSpinner taxRateEntry;
   private final int origTaxRate;

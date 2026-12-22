@@ -4,14 +4,11 @@ import static micropolisj.engine.TileConstants.*;
 
 import java.util.Arrays;
 import java.util.Stack;
-
 import micropolisj.engine.CityLocation;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.MicropolisMessage;
 
-/**
- * Utility for scanning power usage by Micropolis instance.
- */
+/** Utility for scanning power usage by Micropolis instance. */
 public class PowerScanner {
   public static void powerScan(final Micropolis micropolis) {
     // clear powerMap
@@ -64,16 +61,19 @@ public class PowerScanner {
     }
   }
 
-  private static boolean testForCond(final Micropolis micropolis, final CityLocation loc,
-    final int dir) {
+  private static boolean testForCond(
+      final Micropolis micropolis, final CityLocation loc, final int dir) {
     int xsave = loc.getX();
     int ysave = loc.getY();
     boolean rv = false;
 
     if (movePowerLocation(micropolis, loc, dir)) {
       char t = micropolis.getTile(loc.getX(), loc.getY());
-      rv = isConductive(t) && t != NUCLEAR && t != POWERPLANT &&
-        !micropolis.hasPower(loc.getX(), loc.getY());
+      rv =
+          isConductive(t)
+              && t != NUCLEAR
+              && t != POWERPLANT
+              && !micropolis.hasPower(loc.getX(), loc.getY());
     }
 
     loc.setX(xsave);
@@ -81,33 +81,29 @@ public class PowerScanner {
     return rv;
   }
 
-  public static boolean movePowerLocation(final Micropolis micropolis, final CityLocation loc,
-    final int dir) {
+  public static boolean movePowerLocation(
+      final Micropolis micropolis, final CityLocation loc, final int dir) {
     switch (dir) {
       case 0:
         if (loc.getY() > 0) {
           loc.setY(loc.getY() - 1);
           return true;
-        } else
-          return false;
+        } else return false;
       case 1:
         if (loc.getX() + 1 < micropolis.getWidth()) {
           loc.setX(loc.getX() + 1);
           return true;
-        } else
-          return false;
+        } else return false;
       case 2:
         if (loc.getY() + 1 < micropolis.getHeight()) {
           loc.setY(loc.getY() + 1);
           return true;
-        } else
-          return false;
+        } else return false;
       case 3:
         if (loc.getX() > 0) {
           loc.setX(loc.getX() - 1);
           return true;
-        } else
-          return false;
+        } else return false;
       case 4:
         return true;
     }

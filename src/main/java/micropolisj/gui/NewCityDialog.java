@@ -36,7 +36,7 @@ import micropolisj.engine.Micropolis;
 import micropolisj.utilities.CityLoader;
 
 public class NewCityDialog extends JDialog {
-  private static final ResourceBundle strings = MainWindow.strings;
+  private static final ResourceBundle strings = MainWindow.STRINGS;
   private final JButton previousMapBtn;
   private final Stack<Micropolis> previousMaps = new Stack<>();
   private final Stack<Micropolis> nextMaps = new Stack<>();
