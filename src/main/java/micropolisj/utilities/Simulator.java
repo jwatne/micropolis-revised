@@ -344,7 +344,7 @@ public class Simulator {
     micropolis.setLastTotalPop(micropolis.getTotalPop());
     micropolis.setLastFireStationCount(micropolis.getLastFireStationCount());
     micropolis.setLastPoliceCount(micropolis.getPoliceCount());
-    final BudgetNumbers b = micropolis.generateBudget();
+    final BudgetNumbers b = BudgetGenerator.generateBudget(micropolis);
     final CityBudget budget = micropolis.getBudget();
     budget.setTaxFund(budget.getTaxFund() + b.getTaxIncome());
     budget.setRoadFundEscrow(budget.getRoadFundEscrow() - b.getRoadFunded());

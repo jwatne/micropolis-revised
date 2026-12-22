@@ -41,6 +41,7 @@ import micropolisj.engine.BudgetNumbers;
 import micropolisj.engine.FinancialHistory;
 import micropolisj.engine.Micropolis;
 import micropolisj.engine.Speed;
+import micropolisj.utilities.BudgetGenerator;
 
 public class BudgetDialog extends JDialog {
   private static final ResourceBundle strings = MainWindow.strings;
@@ -84,7 +85,7 @@ public class BudgetDialog extends JDialog {
     policeFundEntry = new JSlider(SwingConstants.HORIZONTAL, 0, 100, 100);
     adjustSliderSize(policeFundEntry);
 
-    ChangeListener change = ev -> applyChange();
+    ChangeListener change = _ -> applyChange();
     taxRateEntry.addChangeListener(change);
     roadFundEntry.addChangeListener(change);
     fireFundEntry.addChangeListener(change);
@@ -115,11 +116,11 @@ public class BudgetDialog extends JDialog {
     add(buttonPane, BorderLayout.PAGE_END);
 
     JButton continueBtn = new JButton(strings.getString("budgetdlg.continue"));
-    continueBtn.addActionListener(ev -> onContinueClicked());
+    continueBtn.addActionListener(_ -> onContinueClicked());
     buttonPane.add(continueBtn);
 
     JButton resetBtn = new JButton(strings.getString("budgetdlg.reset"));
-    resetBtn.addActionListener(ev -> onResetClicked());
+    resetBtn.addActionListener(_ -> onResetClicked());
     buttonPane.add(resetBtn);
 
     loadBudgetNumbers(true);
@@ -129,7 +130,7 @@ public class BudgetDialog extends JDialog {
     setLocationRelativeTo(owner);
     getRootPane()
         .registerKeyboardAction(
-            evt -> dispose(),
+            _ -> dispose(),
             KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
             JComponent.WHEN_IN_FOCUSED_WINDOW);
   }
@@ -154,7 +155,8 @@ public class BudgetDialog extends JDialog {
   }
 
   private void loadBudgetNumbers(boolean updateEntries) {
-    BudgetNumbers b = engine.generateBudget();
+    BudgetNumbers b = BudgetGenerator.generateBudget(engine);
+
     if (updateEntries) {
       taxRateEntry.setValue(b.getTaxRate());
       roadFundEntry.setValue((int) Math.round(b.getRoadPercent() * 100.0));

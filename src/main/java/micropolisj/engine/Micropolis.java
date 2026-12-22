@@ -59,21 +59,6 @@ public class Micropolis {
   private static final int NORTH_EDGE = 5;
   private static final int EAST_EDGE = 7;
   private static final int SOUTH_EDGE = 1;
-
-  /** Road/rail maintenance cost multiplier, for various difficulty settings. */
-  private static final double[] RLevels = {0.7, 0.9, 1.2};
-
-  /** Tax income multiplier, for various difficulty settings. */
-  private static final double[] FLevels = {1.4, 1.2, 0.8};
-
-  // quarter-size arrays
-  /** Annual maintenance cost of each police station. */
-  private static final int POLICE_STATION_MAINTENANCE = 100;
-
-  // eighth-size arrays
-  /** Annual maintenance cost of each fire station. */
-  private static final int FIRE_STATION_MAINTENANCE = 100;
-
   private static final Sprite[] SPRITES = new Sprite[0];
   private final CityBudget budget = new CityBudget();
   private final CityEval evaluation;
@@ -839,63 +824,6 @@ public class Micropolis {
     return count;
   }
 
-  /** Calculate the current budget numbers. */
-  public BudgetNumbers generateBudget() {
-    BudgetNumbers b = new BudgetNumbers();
-    b.setTaxRate(Math.max(0, cityTax));
-    b.setRoadPercent(Math.max(0.0, roadPercent));
-    b.setFirePercent(Math.max(0.0, firePercent));
-    b.setPolicePercent(Math.max(0.0, policePercent));
-
-    b.setTaxIncome(
-        (int)
-            Math.round(
-                lastTotalPop * landValueAverage / 120.0 * b.getTaxRate() * FLevels[gameLevel]));
-    assert b.getTaxIncome() >= 0;
-
-    b.setRoadRequest((int) Math.round((lastRoadTotal + lastRailTotal * 2) * RLevels[gameLevel]));
-    b.setFireRequest(FIRE_STATION_MAINTENANCE * lastFireStationCount);
-    b.setPoliceRequest(POLICE_STATION_MAINTENANCE * lastPoliceCount);
-
-    b.setRoadFunded((int) Math.round(b.getRoadRequest() * b.getRoadPercent()));
-    b.setFireFunded((int) Math.round(b.getFireRequest() * b.getFirePercent()));
-    b.setPoliceFunded((int) Math.round(b.getPoliceRequest() * b.getPolicePercent()));
-
-    int yumDuckets = budget.getTotalFunds() + b.getTaxIncome();
-    assert yumDuckets >= 0;
-
-    if (yumDuckets >= b.getRoadFunded()) {
-      yumDuckets -= b.getRoadFunded();
-      if (yumDuckets >= b.getFireFunded()) {
-        yumDuckets -= b.getFireFunded();
-        if (yumDuckets < b.getPoliceFunded()) {
-          assert b.getPoliceRequest() != 0;
-
-          b.setPoliceFunded(yumDuckets);
-          b.setPolicePercent((double) b.getPoliceFunded() / b.getPoliceRequest());
-        }
-      } else {
-        assert b.getFireRequest() != 0;
-
-        b.setFireFunded(yumDuckets);
-        b.setFirePercent((double) b.getFireFunded() / b.getFireRequest());
-        b.setPoliceFunded(0);
-        b.setPolicePercent(0.0);
-      }
-    } else {
-      assert b.getRoadRequest() != 0;
-
-      b.setRoadFunded(yumDuckets);
-      b.setRoadPercent((double) b.getRoadFunded() / b.getRoadRequest());
-      b.setFireFunded(0);
-      b.setFirePercent(0.0);
-      b.setPoliceFunded(0);
-      b.setPolicePercent(0.0);
-    }
-
-    return b;
-  }
-
   int getPopulationDensity(int xpos, int ypos) {
     return popDensity[ypos / 2][xpos / 2];
   }
@@ -1010,6 +938,22 @@ public class Micropolis {
 
   public void setLastRailTotal(final int lastRailTotal) {
     this.lastRailTotal = lastRailTotal;
+  }
+
+  public int getLastRoadTotal() {
+    return lastRoadTotal;
+  }
+
+  public int getLastRailTotal() {
+    return lastRailTotal;
+  }
+
+  public int getLastTotalPop() {
+    return lastTotalPop;
+  }
+
+  public int getLastPoliceCount() {
+    return lastPoliceCount;
   }
 
   public void setLastTotalPop(int lastTotalPop) {
