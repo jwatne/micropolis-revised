@@ -80,6 +80,7 @@ import micropolisj.engine.ToolResult;
 import micropolisj.engine.ToolStroke;
 import micropolisj.engine.ZoneStatus;
 import micropolisj.utilities.CityLoader;
+import micropolisj.utilities.CitySaver;
 
 public class MainWindow extends JFrame implements CityListener, EarthquakeListener {
   static final ResourceBundle strings = ResourceBundle.getBundle("strings.GuiStrings");
@@ -663,7 +664,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     }
 
     try {
-      engine.save(currentFile);
+      CitySaver.save(engine, currentFile);
       makeClean();
       return true;
     } catch (IOException e) {
@@ -690,7 +691,8 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
         if (!currentFile.getName().endsWith("." + EXTENSION)) {
           currentFile = new File(currentFile.getPath() + "." + EXTENSION);
         }
-        engine.save(currentFile);
+
+        CitySaver.save(engine, currentFile);
         makeClean();
         return true;
       }

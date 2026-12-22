@@ -115,7 +115,8 @@ public class CityLoader {
     checkAgainstRestraints(micropolis, evaluation);
   }
 
-  private static void convertToPercentages(Micropolis micropolis, DataInput dis) throws IOException {
+  private static void convertToPercentages(Micropolis micropolis, DataInput dis)
+      throws IOException {
     // read budget numbers, convert them to percentages
     //
     long n = dis.readInt(); // 58,59... police percent

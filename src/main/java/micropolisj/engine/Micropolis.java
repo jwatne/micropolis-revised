@@ -31,7 +31,6 @@ import static micropolisj.engine.TileConstants.commercialZonePop;
 import static micropolisj.engine.TileConstants.getDescriptionNumber;
 import static micropolisj.engine.TileConstants.getZoneSizeFor;
 import static micropolisj.engine.TileConstants.industrialZonePop;
-import static micropolisj.engine.TileConstants.isAnimated;
 import static micropolisj.engine.TileConstants.isArsonable;
 import static micropolisj.engine.TileConstants.isCombustible;
 import static micropolisj.engine.TileConstants.isConductive;
@@ -41,12 +40,6 @@ import static micropolisj.engine.TileConstants.isVulnerable;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 import static micropolisj.engine.TileConstants.residentialZonePop;
 
-import java.io.DataOutput;
-import java.io.DataOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
 import java.util.*;
 import micropolisj.model.ZoneCount;
 import micropolisj.utilities.MessageUtilities;
@@ -200,7 +193,8 @@ public class Micropolis {
     initTileBehaviors();
   }
 
-  static boolean isTileDozeable(ToolEffectIfc eff) {
+  @SuppressWarnings("ClassEscapesDefinedScope")
+  public static boolean isTileDozeable(ToolEffectIfc eff) {
     int myTile = eff.getTile(0, 0);
     TileSpec ts = Tiles.get(myTile);
     if (Objects.requireNonNull(ts).isCanBulldoze()) {
@@ -281,12 +275,6 @@ public class Micropolis {
       }
     }
     return mem;
-  }
-
-  private static void writeHistoryArray(int[] array, DataOutput out) throws IOException {
-    for (int i = 0; i < 240; i++) {
-      out.writeShort(array[i]);
-    }
   }
 
   public void spend(int amount) {
@@ -471,6 +459,10 @@ public class Micropolis {
     return map.length;
   }
 
+  public boolean isAutoGo() {
+    return autoGo;
+  }
+
   public void setAutoGo(final boolean autoGo) {
     this.autoGo = autoGo;
   }
@@ -481,10 +473,6 @@ public class Micropolis {
 
   private char getTileRaw(int xpos, int ypos) {
     return map[ypos][xpos];
-  }
-
-  private boolean isTileDozeable(int xpos, int ypos) {
-    return isTileDozeable(new ToolEffect(this, xpos, ypos));
   }
 
   public boolean isTilePowered(int xpos, int ypos) {
@@ -940,93 +928,6 @@ public class Micropolis {
     }
 
     MessageUtilities.sendMessageAt(MicropolisMessage.MELTDOWN_REPORT, xpos, ypos, this);
-  }
-
-  private void writeMisc(DataOutput out) throws IOException {
-    out.writeShort(0);
-    out.writeShort(0);
-    out.writeShort(resPop);
-    out.writeShort(comPop);
-    out.writeShort(indPop);
-    out.writeShort(resValue);
-    out.writeShort(comValue);
-    out.writeShort(indValue);
-    // 8
-    out.writeInt(cityTime);
-    out.writeShort(crimeRamp);
-    out.writeShort(polluteRamp);
-    // 12
-    out.writeShort(landValueAverage);
-    out.writeShort(crimeAverage);
-    out.writeShort(pollutionAverage);
-    out.writeShort(gameLevel);
-    // 16
-    out.writeShort(evaluation.getCityClass());
-    out.writeShort(evaluation.getCityScore());
-    // 18
-    for (int i = 18; i < 50; i++) {
-      out.writeShort(0);
-    }
-    // 50
-    out.writeInt(budget.getTotalFunds());
-    out.writeShort(autoBulldoze ? 1 : 0);
-    out.writeShort(autoBudget ? 1 : 0);
-    // 54
-    out.writeShort(autoGo ? 1 : 0);
-    out.writeShort(1); // userSoundOn
-    out.writeShort(cityTax);
-    out.writeShort(simSpeed.ordinal());
-
-    // 58
-    out.writeInt((int) (policePercent * 65536));
-    out.writeInt((int) (firePercent * 65536));
-    out.writeInt((int) (roadPercent * 65536));
-
-    // 64
-    for (int i = 64; i < 120; i++) {
-      out.writeShort(0);
-    }
-  }
-
-  private void writeMap(DataOutput out) throws IOException {
-    for (int x = 0; x < DEFAULT_WIDTH; x++) {
-      for (int y = 0; y < DEFAULT_HEIGHT; y++) {
-        int z = map[y][x];
-        if (isConductive(z & LOMASK)) {
-          z |= 16384; // synthesize CONDBIT on export
-        }
-        if (isCombustible(z & LOMASK)) {
-          z |= 8192; // synthesize BURNBIT on export
-        }
-        if (isTileDozeable(x, y)) {
-          z |= 4096; // synthesize BULLBIT on export
-        }
-        if (isAnimated(z & LOMASK)) {
-          z |= 2048; // synthesize ANIMBIT on export
-        }
-        if (isZoneCenter(z & LOMASK)) {
-          z |= 1024; // synthesize ZONEBIT
-        }
-        out.writeShort(z);
-      }
-    }
-  }
-
-  public void save(File filename) throws IOException {
-    save(new FileOutputStream(filename));
-  }
-
-  private void save(OutputStream outStream) throws IOException {
-    DataOutputStream out = new DataOutputStream(outStream);
-    writeHistoryArray(history.getRes(), out);
-    writeHistoryArray(history.getCom(), out);
-    writeHistoryArray(history.getInd(), out);
-    writeHistoryArray(history.getCrime(), out);
-    writeHistoryArray(history.getPollution(), out);
-    writeHistoryArray(history.getMoney(), out);
-    writeMisc(out);
-    writeMap(out);
-    out.close();
   }
 
   public void toggleAutoBudget() {

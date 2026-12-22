@@ -10,7 +10,7 @@ package micropolisj.engine;
 
 import static micropolisj.engine.TileConstants.CLEAR;
 
-class ToolEffect implements ToolEffectIfc {
+public class ToolEffect implements ToolEffectIfc {
   private final ToolPreview preview;
   private final Micropolis city;
   private final int originX;
@@ -20,7 +20,7 @@ class ToolEffect implements ToolEffectIfc {
     this(city, 0, 0);
   }
 
-  ToolEffect(Micropolis city, int xpos, int ypos) {
+  public ToolEffect(Micropolis city, int xpos, int ypos) {
     this.city = city;
     preview = new ToolPreview();
     originX = xpos;
