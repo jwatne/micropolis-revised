@@ -9,7 +9,6 @@
 package micropolisj.engine;
 
 import static micropolisj.engine.TileConstants.ALLBITS;
-import static micropolisj.engine.TileConstants.CHANNEL;
 import static micropolisj.engine.TileConstants.DIRT;
 import static micropolisj.engine.TileConstants.FIRE;
 import static micropolisj.engine.TileConstants.FLOOD;
@@ -46,9 +45,9 @@ public class Micropolis {
   // half-size arrays
   public static final int DEFAULT_HEIGHT = 100;
   static final Random DEFAULT_PRNG = new Random();
-  private static final int NORTH_EDGE = 5;
-  private static final int EAST_EDGE = 7;
-  private static final int SOUTH_EDGE = 1;
+  public static final int NORTH_EDGE = 5;
+  public static final int EAST_EDGE = 7;
+  public static final int SOUTH_EDGE = 1;
   private static final Sprite[] SPRITES = new Sprite[0];
   private final CityBudget budget = new CityBudget();
   private final CityEval evaluation;
@@ -616,40 +615,6 @@ public class Micropolis {
     tileBehaviors = bb;
   }
 
-  void generateShip() {
-    int edge = random.nextInt(4);
-
-    if (edge == 0) {
-      for (int x = 4; x < getWidth() - 2; x++) {
-        if (getTile(x, 0) == CHANNEL) {
-          makeShipAt(x, 0, NORTH_EDGE);
-          return;
-        }
-      }
-    } else if (edge == 1) {
-      for (int y = 1; y < getHeight() - 2; y++) {
-        if (getTile(0, y) == CHANNEL) {
-          makeShipAt(0, y, EAST_EDGE);
-          return;
-        }
-      }
-    } else if (edge == 2) {
-      for (int x = 4; x < getWidth() - 2; x++) {
-        if (getTile(x, getHeight() - 1) == CHANNEL) {
-          makeShipAt(x, getHeight() - 1, SOUTH_EDGE);
-          return;
-        }
-      }
-    } else {
-      for (int y = 1; y < getHeight() - 2; y++) {
-        if (getTile(getWidth() - 1, y) == CHANNEL) {
-          makeShipAt(getWidth() - 1, y, EAST_EDGE);
-          return;
-        }
-      }
-    }
-  }
-
   Sprite getSprite(SpriteKind kind) {
     for (Sprite s : sprites) {
       if (s.getKind() == kind) return s;
@@ -657,14 +622,8 @@ public class Micropolis {
     return null;
   }
 
-  boolean hasSprite(SpriteKind kind) {
+  public boolean hasSprite(SpriteKind kind) {
     return getSprite(kind) != null;
-  }
-
-  private void makeShipAt(int xpos, int ypos, int edge) {
-    assert !hasSprite(SpriteKind.SHI);
-
-    sprites.add(new ShipSprite(this, xpos, ypos, edge));
   }
 
   void generateCopter(int xpos, int ypos) {

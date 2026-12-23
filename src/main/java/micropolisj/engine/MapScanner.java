@@ -45,6 +45,7 @@ import static micropolisj.engine.TileConstants.residentialZonePop;
 
 import java.util.Objects;
 import micropolisj.model.ZoneCount;
+import micropolisj.utilities.ShipGenerator;
 
 /**
  * Process individual tiles of the map for each cycle. In each sim cycle each tile will get
@@ -298,12 +299,13 @@ class MapScanner extends TileBehavior {
   private void doSeaport() {
     boolean powerOn = checkZonePower();
     getCity().setSeaportCount(getCity().getSeaportCount() + 1);
+
     if (getCity().getCityTime() % 16 == 0) {
       repairZone(PORT, 4);
     }
 
     if (powerOn && !getCity().hasSprite(SpriteKind.SHI)) {
-      getCity().generateShip();
+      ShipGenerator.generateShip(getCity());
     }
   }
 

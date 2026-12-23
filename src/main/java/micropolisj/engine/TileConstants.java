@@ -49,7 +49,7 @@ public class TileConstants {
   public static final char LOMASK = 1023; // mask for low 10 bits
   static final char RIVER = 2;
   static final char REDGE = 3;
-  static final char CHANNEL = 4;
+  public static final char CHANNEL = 4;
   static final char RIVEDGE = 5;
   static final char TREEBASE = 21;
   static final char WOODS_LOW = TREEBASE;
