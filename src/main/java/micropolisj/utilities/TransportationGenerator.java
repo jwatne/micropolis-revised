@@ -3,12 +3,30 @@ package micropolisj.utilities;
 import static micropolisj.engine.Micropolis.*;
 import static micropolisj.engine.TileConstants.CHANNEL;
 
-import micropolisj.engine.Micropolis;
-import micropolisj.engine.ShipSprite;
-import micropolisj.engine.SpriteKind;
+import micropolisj.engine.*;
 
-/** Utility for generating ships for seaport. */
-public class ShipGenerator {
+/** Utility for generating transportation graphics. */
+public class TransportationGenerator {
+  public static void generateCopter(final Micropolis micropolis, final int xpos, final int ypos) {
+    if (!micropolis.hasSprite(SpriteKind.COP)) {
+      micropolis.getSprites().add(new HelicopterSprite(micropolis, xpos, ypos));
+    }
+  }
+
+  public static void generatePlane(final Micropolis micropolis, final int xpos, final int ypos) {
+    if (!micropolis.hasSprite(SpriteKind.AIR)) {
+      micropolis.getSprites().add(new AirplaneSprite(micropolis, xpos, ypos));
+    }
+  }
+
+  public static void generateTrain(final Micropolis micropolis, final int xpos, final int ypos) {
+    if (micropolis.getTotalPop() > 20
+        && !micropolis.hasSprite(SpriteKind.TRA)
+        && micropolis.getRandom().nextInt(26) == 0) {
+      micropolis.getSprites().add(new TrainSprite(micropolis, xpos, ypos));
+    }
+  }
+
   public static void generateShip(final Micropolis micropolis) {
     int edge = micropolis.getRandom().nextInt(4);
 

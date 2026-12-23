@@ -45,7 +45,7 @@ import static micropolisj.engine.TileConstants.residentialZonePop;
 
 import java.util.Objects;
 import micropolisj.model.ZoneCount;
-import micropolisj.utilities.ShipGenerator;
+import micropolisj.utilities.TransportationGenerator;
 
 /**
  * Process individual tiles of the map for each cycle. In each sim cycle each tile will get
@@ -280,18 +280,18 @@ class MapScanner extends TileBehavior {
   private void doAirport() {
     boolean powerOn = checkZonePower();
     getCity().setAirportCount(getCity().getAirportCount() + 1);
+
     if (getCity().getCityTime() % 8 == 0) {
       repairZone(AIRPORT, 6);
     }
 
     if (powerOn) {
-
       if (getRandom().nextInt(6) == 0) {
-        getCity().generatePlane(getXpos(), getYpos());
+        TransportationGenerator.generatePlane(getCity(), getXpos(), getYpos());
       }
 
       if (getRandom().nextInt(13) == 0) {
-        getCity().generateCopter(getXpos(), getYpos());
+        TransportationGenerator.generateCopter(getCity(), getXpos(), getYpos());
       }
     }
   }
@@ -305,7 +305,7 @@ class MapScanner extends TileBehavior {
     }
 
     if (powerOn && !getCity().hasSprite(SpriteKind.SHI)) {
-      ShipGenerator.generateShip(getCity());
+      TransportationGenerator.generateShip(getCity());
     }
   }
 

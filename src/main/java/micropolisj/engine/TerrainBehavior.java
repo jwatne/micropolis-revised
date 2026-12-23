@@ -36,6 +36,8 @@ import static micropolisj.engine.TileConstants.isConductive;
 import static micropolisj.engine.TileConstants.isOverWater;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 
+import micropolisj.utilities.TransportationGenerator;
+
 class TerrainBehavior extends TileBehavior {
   private static final int[] TRAFFIC_DENSITY_TAB = {ROADBASE, LTRFBASE, HTRFBASE};
   private final B behavior;
@@ -188,7 +190,7 @@ class TerrainBehavior extends TileBehavior {
   /** Called when the current tile is railroad. */
   private void doRail() {
     getCity().setRailTotal(getCity().getRailTotal() + 1);
-    getCity().generateTrain(getXpos(), getYpos());
+    TransportationGenerator.generateTrain(getCity(), getXpos(), getYpos());
 
     if (getCity().getRoadEffect() < 30) { // deteriorating rail
       if (getRandom().nextInt(512) == 0) {

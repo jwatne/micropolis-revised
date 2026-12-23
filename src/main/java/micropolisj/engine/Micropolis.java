@@ -626,24 +626,6 @@ public class Micropolis {
     return getSprite(kind) != null;
   }
 
-  void generateCopter(int xpos, int ypos) {
-    if (!hasSprite(SpriteKind.COP)) {
-      sprites.add(new HelicopterSprite(this, xpos, ypos));
-    }
-  }
-
-  void generatePlane(int xpos, int ypos) {
-    if (!hasSprite(SpriteKind.AIR)) {
-      sprites.add(new AirplaneSprite(this, xpos, ypos));
-    }
-  }
-
-  void generateTrain(int xpos, int ypos) {
-    if (totalPop > 20 && !hasSprite(SpriteKind.TRA) && random.nextInt(26) == 0) {
-      sprites.add(new TrainSprite(this, xpos, ypos));
-    }
-  }
-
   // counts the population in a certain type of residential zone
   public int doFreePop(int xpos, int ypos) {
     int count = 0;
