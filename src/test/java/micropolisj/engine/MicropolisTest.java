@@ -4,6 +4,7 @@ import static micropolisj.engine.TileConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
+import micropolisj.utilities.Animator;
 import org.junit.jupiter.api.Test;
 
 public class MicropolisTest {
@@ -50,7 +51,7 @@ public class MicropolisTest {
     // 22 animate() calls trigger 11 simulation steps, enough for one
     // mapScan pass (registers the plant) followed by one powerScan pass
     for (int i = 0; i < 22; i++) {
-      micropolis.animate();
+      Animator.animate(micropolis);
     }
 
     assertThat(micropolis.getCoalCount()).isEqualTo(1);
@@ -72,7 +73,7 @@ public class MicropolisTest {
     // an empty city has no jobs: residents and industry demand growth,
     // while commerce (which needs customers) does not
     for (int i = 0; i < 64; i++) {
-      micropolis.animate();
+      Animator.animate(micropolis);
     }
 
     assertThat(micropolis.getResValue()).isEqualTo(180);
@@ -88,11 +89,6 @@ public class MicropolisTest {
   @Test
   public void testMakeEarthquake() {
     assertThatNoException().isThrownBy(micropolis::makeEarthquake);
-  }
-
-  @Test
-  public void testAnimate() {
-    assertThatNoException().isThrownBy(micropolis::animate);
   }
 
   @Test

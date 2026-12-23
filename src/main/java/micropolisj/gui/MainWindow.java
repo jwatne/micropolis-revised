@@ -77,6 +77,7 @@ import micropolisj.engine.Speed;
 import micropolisj.engine.ToolResult;
 import micropolisj.engine.ToolStroke;
 import micropolisj.engine.ZoneStatus;
+import micropolisj.utilities.Animator;
 import micropolisj.utilities.CitySaver;
 import micropolisj.utilities.MenuGenerator;
 
@@ -773,12 +774,14 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     ActionListener taskPerformer =
         _ -> {
           for (int i = 0; i < count; i++) {
-            engine.animate();
+            Animator.animate(engine);
+
             if (!engine.isAutoBudget() && engine.isBudgetTime()) {
               showAutoBudget();
               return;
             }
           }
+
           updateDateLabel();
           dirty2 = true;
         };

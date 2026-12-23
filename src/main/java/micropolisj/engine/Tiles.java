@@ -18,7 +18,7 @@ import java.util.Objects;
 import java.util.Properties;
 
 /** Provides global methods for loading tile specifications. */
-class Tiles {
+public class Tiles {
   static final Map<String, TileSpec> tilesByName = new HashMap<>();
   private static final Charset UTF8 = StandardCharsets.UTF_8;
   private static TileSpec[] tiles;

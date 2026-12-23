@@ -34,7 +34,6 @@ import static micropolisj.engine.TileConstants.isZoneCenter;
 import java.util.*;
 import micropolisj.model.ZoneCount;
 import micropolisj.utilities.MessageUtilities;
-import micropolisj.utilities.Simulator;
 
 /**
  * The main simulation engine for Micropolis. The front-end should call animate() periodically to
@@ -552,6 +551,10 @@ public class Micropolis {
     this.polluteRamp = polluteRamp;
   }
 
+  public void setAcycle(final int acycle) {
+    this.acycle = acycle;
+  }
+
   public int[][] getLandValueMem() {
     return landValueMem;
   }
@@ -760,42 +763,8 @@ public class Micropolis {
     this.pollutionMaxLocationY = pollutionMaxLocationY;
   }
 
-  public void animate() {
-    acycle = (acycle + 1) % 960;
-
-    if (acycle % 2 == 0) {
-      Simulator.step(this);
-    }
-
-    moveObjects();
-    animateTiles();
-  }
-
   public Sprite[] allSprites() {
     return sprites.toArray(SPRITES);
-  }
-
-  private void moveObjects() {
-    for (Sprite sprite : allSprites()) {
-      sprite.move();
-
-      if (sprite.getFrame() == 0) {
-        sprites.remove(sprite);
-      }
-    }
-  }
-
-  private void animateTiles() {
-    for (int y = 0; y < map.length; y++) {
-      for (int x = 0; x < map[y].length; x++) {
-        char tilevalue = map[y][x];
-        TileSpec spec = Tiles.get(tilevalue & LOMASK);
-        if (spec != null && spec.getAnimNext() != null) {
-          int flags = tilevalue & ALLBITS;
-          setTile(x, y, (char) (spec.getAnimNext().getTileNumber() | flags));
-        }
-      }
-    }
   }
 
   public int getCityPopulation() {
@@ -1561,7 +1530,7 @@ public class Micropolis {
     return random;
   }
 
-  public Iterable<Sprite> getSprites() {
+  public List<Sprite> getSprites() {
     return sprites;
   }
 
