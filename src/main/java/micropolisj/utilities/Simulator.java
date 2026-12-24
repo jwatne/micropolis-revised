@@ -508,20 +508,20 @@ public class Simulator {
         break;
       case 2:
       case 3:
-        micropolis.makeFlood();
+        DisasterGenerator.makeFlood(micropolis);
         break;
       case 4:
         break;
       case 5:
-        micropolis.makeTornado();
+        DisasterGenerator.makeTornado(micropolis);
         break;
       case 6:
-        micropolis.makeEarthquake();
+        DisasterGenerator.makeEarthquake(micropolis);
         break;
       case 7:
       case 8:
         if (micropolis.getPollutionAverage() > 60) {
-          micropolis.makeMonster();
+          DisasterGenerator.makeMonster(micropolis);
         }
 
         break;

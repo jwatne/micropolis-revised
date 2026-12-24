@@ -525,25 +525,25 @@ public class MenuGenerator {
 
     switch (disaster) {
       case FIRE:
-        engine.makeFire();
+        DisasterGenerator.makeFire(engine);
         break;
       case FLOOD:
-        engine.makeFlood();
+        DisasterGenerator.makeFlood(engine);
         break;
       case MONSTER:
-        engine.makeMonster();
+        DisasterGenerator.makeMonster(engine);
         break;
       case MELTDOWN:
-        if (!engine.makeMeltdown()) {
+        if (!DisasterGenerator.makeMeltdown(engine)) {
           window.getMessagesPane().appendCityMessage(MicropolisMessage.NO_NUCLEAR_PLANTS);
         }
 
         break;
       case TORNADO:
-        engine.makeTornado();
+        DisasterGenerator.makeTornado(engine);
         break;
       case EARTHQUAKE:
-        engine.makeEarthquake();
+        DisasterGenerator.makeEarthquake(engine);
         break;
       default:
         assert false; // unknown disaster

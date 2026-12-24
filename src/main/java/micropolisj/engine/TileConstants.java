@@ -47,7 +47,7 @@ public class TileConstants {
   public static final char PWRBIT = 32768; // bit 15 ... currently powered
   public static final char ALLBITS = 64512; // mask for upper 6 bits
   public static final char LOMASK = 1023; // mask for low 10 bits
-  static final char RIVER = 2;
+  public static final char RIVER = 2;
   static final char REDGE = 3;
   public static final char CHANNEL = 4;
   static final char RIVEDGE = 5;
@@ -58,9 +58,9 @@ public class TileConstants {
   static final char WOODS2 = 40;
   static final char WOODS5 = 43;
   public static final char RUBBLE = 44;
-  static final char FLOOD = 48;
+  public static final char FLOOD = 48;
   static final char RADTILE = 52;
-  static final char FIRE = 56;
+  public static final char FIRE = 56;
   static final char ROADBASE = 64;
   static final char HBRIDGE = 64;
   static final char VBRIDGE = 65;
@@ -111,7 +111,7 @@ public class TileConstants {
   static final char STADIUM = 784;
   static final char FULLSTADIUM = 800;
   public static final char NUCLEAR = 816;
-  static final char LASTZONE = 826;
+  public static final char LASTZONE = 826;
   static final char HBRDG0 = 828; // draw bridge tiles (horz)
   static final char HBRDG1 = 829;
   static final char HBRDG2 = 830;
@@ -320,7 +320,7 @@ public class TileConstants {
     return tile >= ROADBASE;
   }
 
-  static boolean isRiverEdge(int tile) {
+  public static boolean isRiverEdge(int tile) {
     assert (tile & LOMASK) == tile;
 
     return tile >= FIRSTRIVEDGE && tile <= LASTRIVEDGE;
@@ -333,7 +333,7 @@ public class TileConstants {
     return spec != null && spec.isCanBulldoze();
   }
 
-  static boolean isFloodable(int tile) {
+  public static boolean isFloodable(int tile) {
     assert (tile & LOMASK) == tile;
 
     return tile == DIRT || isDozeable(tile) && isCombustible(tile);

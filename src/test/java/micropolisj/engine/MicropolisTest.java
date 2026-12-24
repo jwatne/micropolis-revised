@@ -2,7 +2,6 @@ package micropolisj.engine;
 
 import static micropolisj.engine.TileConstants.*;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import micropolisj.utilities.Animator;
 import org.junit.jupiter.api.Test;
@@ -79,16 +78,6 @@ public class MicropolisTest {
     assertThat(micropolis.getResValue()).isEqualTo(180);
     assertThat(micropolis.getComValue()).isEqualTo(-600);
     assertThat(micropolis.getIndValue()).isEqualTo(600);
-  }
-
-  @Test
-  public void testMakeFire() {
-    assertThatNoException().isThrownBy(micropolis::makeFire);
-  }
-
-  @Test
-  public void testMakeEarthquake() {
-    assertThatNoException().isThrownBy(micropolis::makeEarthquake);
   }
 
   @Test

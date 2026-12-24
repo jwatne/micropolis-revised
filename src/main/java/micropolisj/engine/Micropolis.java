@@ -11,23 +11,15 @@ package micropolisj.engine;
 import static micropolisj.engine.TileConstants.ALLBITS;
 import static micropolisj.engine.TileConstants.DIRT;
 import static micropolisj.engine.TileConstants.FIRE;
-import static micropolisj.engine.TileConstants.FLOOD;
 import static micropolisj.engine.TileConstants.HHTHR;
-import static micropolisj.engine.TileConstants.LASTZONE;
 import static micropolisj.engine.TileConstants.LHTHR;
 import static micropolisj.engine.TileConstants.LOMASK;
-import static micropolisj.engine.TileConstants.NUCLEAR;
 import static micropolisj.engine.TileConstants.PWRBIT;
 import static micropolisj.engine.TileConstants.RADTILE;
-import static micropolisj.engine.TileConstants.RIVER;
-import static micropolisj.engine.TileConstants.RUBBLE;
 import static micropolisj.engine.TileConstants.getDescriptionNumber;
 import static micropolisj.engine.TileConstants.getZoneSizeFor;
 import static micropolisj.engine.TileConstants.isArsonable;
 import static micropolisj.engine.TileConstants.isCombustible;
-import static micropolisj.engine.TileConstants.isFloodable;
-import static micropolisj.engine.TileConstants.isRiverEdge;
-import static micropolisj.engine.TileConstants.isVulnerable;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 
 import java.util.*;
@@ -44,10 +36,10 @@ public class Micropolis {
   public static final int DEFAULT_WIDTH = 120;
   // half-size arrays
   public static final int DEFAULT_HEIGHT = 100;
-  static final Random DEFAULT_PRNG = new Random();
   public static final int NORTH_EDGE = 5;
   public static final int EAST_EDGE = 7;
   public static final int SOUTH_EDGE = 1;
+  static final Random DEFAULT_PRNG = new Random();
   private static final Sprite[] SPRITES = new Sprite[0];
   private final CityBudget budget = new CityBudget();
   private final CityEval evaluation;
@@ -301,12 +293,6 @@ public class Micropolis {
     }
   }
 
-  private void fireEarthquakeStarted() {
-    for (EarthquakeListener l : earthquakeListeners) {
-      l.earthquakeStarted();
-    }
-  }
-
   void fireEvaluationChanged() {
     for (CityListener l : cityListeners) {
       l.evaluationChanged();
@@ -379,6 +365,10 @@ public class Micropolis {
 
   public void setScycle(final int scycle) {
     this.scycle = scycle;
+  }
+
+  public Collection<EarthquakeListener> getEarthquakeListeners() {
+    return earthquakeListeners;
   }
 
   public Map<String, TileBehavior> getTileBehaviors() {
@@ -550,10 +540,6 @@ public class Micropolis {
     this.polluteRamp = polluteRamp;
   }
 
-  public void setAcycle(final int acycle) {
-    this.acycle = acycle;
-  }
-
   public int[][] getLandValueMem() {
     return landValueMem;
   }
@@ -615,10 +601,11 @@ public class Micropolis {
     tileBehaviors = bb;
   }
 
-  Sprite getSprite(SpriteKind kind) {
+  public Sprite getSprite(SpriteKind kind) {
     for (Sprite s : sprites) {
       if (s.getKind() == kind) return s;
     }
+
     return null;
   }
 
@@ -646,8 +633,7 @@ public class Micropolis {
     return popDensity[ypos / 2][xpos / 2];
   }
 
-  void doMeltdown(int xpos, int ypos) {
-
+  public void doMeltdown(int xpos, int ypos) {
     makeExplosion(xpos - 1, ypos - 1);
     makeExplosion(xpos - 1, ypos + 2);
     makeExplosion(xpos + 2, ypos - 1);
@@ -694,6 +680,14 @@ public class Micropolis {
   public void setSpeed(Speed newSpeed) {
     simSpeed = newSpeed;
     fireOptionsChanged();
+  }
+
+  public int getPollutionMaxLocationX() {
+    return pollutionMaxLocationX;
+  }
+
+  public int getPollutionMaxLocationY() {
+    return pollutionMaxLocationY;
   }
 
   public void setPollutionMaxLocationX(final int pollutionMaxLocationX) {
@@ -756,30 +750,8 @@ public class Micropolis {
     this.lastFireStationCount = lastFireStationCount;
   }
 
-  void makeSound(int x, int y, Sound sound) {
+  public void makeSound(int x, int y, Sound sound) {
     fireCitySound(sound, new CityLocation(x, y));
-  }
-
-  public void makeEarthquake() {
-    makeSound(centerMassX, centerMassY, Sound.EXPLOSION_LOW);
-    fireEarthquakeStarted();
-
-    MessageUtilities.sendMessageAt(
-        MicropolisMessage.EARTHQUAKE_REPORT, centerMassX, centerMassY, this);
-    int time = random.nextInt(701) + 300;
-    for (int z = 0; z < time; z++) {
-      int x = random.nextInt(getWidth());
-      int y = random.nextInt(getHeight());
-      assert testBounds(x, y);
-
-      if (isVulnerable(getTile(x, y))) {
-        if (random.nextInt(4) == 0) {
-          setTile(x, y, (char) (FIRE + random.nextInt(8)));
-        } else {
-          setTile(x, y, (char) (RUBBLE + random.nextInt(4)));
-        }
-      }
-    }
   }
 
   public void setFire() {
@@ -790,124 +762,6 @@ public class Micropolis {
     if (isArsonable(t)) {
       setTile(x, y, (char) (FIRE + random.nextInt(8)));
       MessageUtilities.sendMessageAt(MicropolisMessage.FIRE_REPORT, x, y, this);
-    }
-  }
-
-  public void makeFire() {
-    // forty attempts at finding place to start fire
-    for (int t = 0; t < 40; t++) {
-      int x = random.nextInt(getWidth());
-      int y = random.nextInt(getHeight());
-      int tile = getTile(x, y);
-      if (!isZoneCenter(tile) && isCombustible(tile)) {
-        if (tile > 21 && tile < LASTZONE) {
-          setTile(x, y, (char) (FIRE + random.nextInt(8)));
-          MessageUtilities.sendMessageAt(MicropolisMessage.FIRE_REPORT, x, y, this);
-          return;
-        }
-      }
-    }
-  }
-
-  /**
-   * Force a meltdown to occur.
-   *
-   * @return true if a meltdown was initiated.
-   */
-  public boolean makeMeltdown() {
-    ArrayList<CityLocation> candidates = new ArrayList<>();
-    for (int y = 0; y < map.length; y++) {
-      for (int x = 0; x < map[y].length; x++) {
-        if (getTile(x, y) == NUCLEAR) {
-          candidates.add(new CityLocation(x, y));
-        }
-      }
-    }
-
-    if (candidates.isEmpty()) {
-      // tell caller that no nuclear plants were found
-      return false;
-    }
-
-    int i = random.nextInt(candidates.size());
-    CityLocation p = candidates.get(i);
-    doMeltdown(p.getX(), p.getY());
-    return true;
-  }
-
-  public void makeMonster() {
-    MonsterSprite monster = (MonsterSprite) getSprite(SpriteKind.GOD);
-    if (monster != null) {
-      // already have a monster in town
-      monster.setSoundCount(1);
-      monster.setCount(1000);
-      monster.setFlag(false);
-      monster.setDestX(pollutionMaxLocationX);
-      monster.setDestY(pollutionMaxLocationY);
-      return;
-    }
-
-    // try to find a suitable starting spot for monster
-
-    for (int i = 0; i < 300; i++) {
-      int x = random.nextInt(getWidth() - 19) + 10;
-      int y = random.nextInt(getHeight() - 9) + 5;
-      int t = getTile(x, y);
-      if (t == RIVER) {
-        makeMonsterAt(x, y);
-        return;
-      }
-    }
-
-    // no "nice" location found, just start in center of map then
-    makeMonsterAt(getWidth() / 2, getHeight() / 2);
-  }
-
-  private void makeMonsterAt(int xpos, int ypos) {
-    assert !hasSprite(SpriteKind.GOD);
-    sprites.add(new MonsterSprite(this, xpos, ypos));
-    MessageUtilities.sendMessageAt(MicropolisMessage.MONSTER_REPORT, xpos, ypos, this);
-  }
-
-  public void makeTornado() {
-    TornadoSprite tornado = (TornadoSprite) getSprite(SpriteKind.TOR);
-    if (tornado != null) {
-      // already have a tornado, so extend the length of the
-      // existing tornado
-      tornado.setCount(200);
-      return;
-    }
-
-    // FIXME- this is not exactly like the original code
-    int xpos = random.nextInt(getWidth() - 19) + 10;
-    int ypos = random.nextInt(getHeight() - 19) + 10;
-    sprites.add(new TornadoSprite(this, xpos, ypos));
-    MessageUtilities.sendMessageAt(MicropolisMessage.TORNADO_REPORT, xpos, ypos, this);
-  }
-
-  public void makeFlood() {
-    int[] dx = {0, 1, 0, -1};
-    int[] dy = {-1, 0, 1, 0};
-
-    for (int z = 0; z < 300; z++) {
-      int x = random.nextInt(getWidth());
-      int y = random.nextInt(getHeight());
-      int tile = getTile(x, y);
-      if (isRiverEdge(tile)) {
-        for (int t = 0; t < 4; t++) {
-          int xx = x + dx[t];
-          int yy = y + dy[t];
-          if (testBounds(xx, yy)) {
-            int c = map[yy][xx];
-            if (isFloodable(c)) {
-              setTile(xx, yy, FLOOD);
-              floodCnt = 30;
-              MessageUtilities.sendMessageAt(MicropolisMessage.FLOOD_REPORT, xx, yy, this);
-              return;
-            }
-          }
-        }
-      }
     }
   }
 
@@ -1445,6 +1299,10 @@ public class Micropolis {
 
   public int getAcycle() {
     return acycle;
+  }
+
+  public void setAcycle(final int acycle) {
+    this.acycle = acycle;
   }
 
   public int[][] getTrfDensity() {
