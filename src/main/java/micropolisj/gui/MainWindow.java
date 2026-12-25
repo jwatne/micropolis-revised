@@ -59,7 +59,6 @@ import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
-import javax.swing.SwingConstants;
 import javax.swing.Timer;
 import javax.swing.WindowConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -80,15 +79,15 @@ import micropolisj.engine.ZoneStatus;
 import micropolisj.utilities.Animator;
 import micropolisj.utilities.CitySaver;
 import micropolisj.utilities.MenuGenerator;
+import micropolisj.utilities.ToolbarGenerator;
 
 public class MainWindow extends JFrame implements CityListener, EarthquakeListener {
   public static final ResourceBundle STRINGS = ResourceBundle.getBundle("strings.GuiStrings");
   public static final String EXTENSION = "cty";
   public static final ImageIcon APP_ICON =
       new ImageIcon(Objects.requireNonNull(MainWindow.class.getResource("/micropolism.png")));
-  private static final String PRODUCT_NAME = STRINGS.getString("PRODUCT");
   public static final String SOUNDS_PREF = "enable_sounds";
-
+  private static final String PRODUCT_NAME = STRINGS.getString("PRODUCT");
   private final MicropolisDrawingArea drawingArea;
   private final JScrollPane drawingAreaScroll;
   private final DemandIndicator demandInd;
@@ -104,8 +103,6 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
   private JLabel dateLbl;
   private JLabel fundsLbl;
   private JLabel popLbl;
-  private JLabel currentToolLbl;
-  private JLabel currentToolCostLbl;
   private Map<MicropolisTool, JToggleButton> toolButtons;
   private MicropolisTool currentTool;
   private boolean doSounds;
@@ -145,7 +142,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     mainArea.add(drawingAreaScroll);
 
     MenuGenerator.makeMenu(this);
-    JToolBar tb = makeToolbar();
+    JToolBar tb = ToolbarGenerator.makeToolbar(this);
     mainArea.add(tb, BorderLayout.LINE_START);
 
     Box evalGraphsBox = new Box(BoxLayout.PAGE_AXIS);
@@ -316,7 +313,7 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     }
   }
 
-  static String formatFunds(int funds) {
+  public static String formatFunds(int funds) {
     return MessageFormat.format(STRINGS.getString("funds"), funds);
   }
 
@@ -350,6 +347,14 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
 
   public void setPriorityMenuItems(final Map<Speed, JMenuItem> priorityMenuItems) {
     this.priorityMenuItems = priorityMenuItems;
+  }
+
+  public Map<MicropolisTool, JToggleButton> getToolButtons() {
+    return toolButtons;
+  }
+
+  public void setToolButtons(final Map<MicropolisTool, JToggleButton> toolButtons) {
+    this.toolButtons = toolButtons;
   }
 
   public void setDirty1(final boolean dirty1) {
@@ -567,136 +572,12 @@ public class MainWindow extends JFrame implements CityListener, EarthquakeListen
     return false;
   }
 
-  private JToggleButton makeToolBtn(MicropolisTool tool) {
-    String iconName =
-        STRINGS.containsKey("tool." + tool.name() + ".icon")
-            ? STRINGS.getString("tool." + tool.name() + ".icon")
-            : "/graphics/tools/" + tool.name().toLowerCase(Locale.ENGLISH) + ".png";
-    String iconSelectedName =
-        STRINGS.containsKey("tool." + tool.name() + ".selected_icon")
-            ? STRINGS.getString("tool." + tool.name() + ".selected_icon")
-            : iconName;
-    String tipText =
-        STRINGS.containsKey("tool." + tool.name() + ".tip")
-            ? STRINGS.getString("tool." + tool.name() + ".tip")
-            : tool.name();
-
-    JToggleButton btn = new JToggleButton();
-    btn.setIcon(new ImageIcon(Objects.requireNonNull(MainWindow.class.getResource(iconName))));
-    btn.setSelectedIcon(
-        new ImageIcon(Objects.requireNonNull(MainWindow.class.getResource(iconSelectedName))));
-    btn.setToolTipText(tipText);
-    btn.setMargin(new Insets(0, 0, 0, 0));
-    btn.setBorderPainted(false);
-    btn.addActionListener(_ -> selectTool(tool));
-    toolButtons.put(tool, btn);
-    return btn;
+  public MicropolisTool getCurrentTool() {
+    return currentTool;
   }
 
-  private JToolBar makeToolbar() {
-    toolButtons = new EnumMap<>(MicropolisTool.class);
-
-    JToolBar toolBar =
-        new JToolBar(STRINGS.getString("main.tools_caption"), SwingConstants.VERTICAL);
-    toolBar.setFloatable(false);
-    toolBar.setRollover(false);
-
-    JPanel gridBox = new JPanel(new GridBagLayout());
-    toolBar.add(gridBox);
-
-    GridBagConstraints constraints = new GridBagConstraints();
-    constraints.gridx = constraints.gridy = 0;
-    constraints.anchor = GridBagConstraints.PAGE_START;
-    constraints.insets = new Insets(8, 0, 0, 0);
-    currentToolLbl = new JLabel(" ");
-    gridBox.add(currentToolLbl, constraints);
-
-    constraints.gridy = 1;
-    constraints.insets = new Insets(0, 0, 12, 0);
-    currentToolCostLbl = new JLabel(" ");
-    gridBox.add(currentToolCostLbl, constraints);
-
-    constraints.gridy++;
-    constraints.fill = GridBagConstraints.NONE;
-    constraints.weightx = 1.0;
-    constraints.insets = new Insets(0, 0, 0, 0);
-    Box b0 = new Box(BoxLayout.LINE_AXIS);
-    gridBox.add(b0, constraints);
-
-    b0.add(makeToolBtn(MicropolisTool.BULLDOZER));
-    b0.add(makeToolBtn(MicropolisTool.WIRE));
-    b0.add(makeToolBtn(MicropolisTool.PARK));
-
-    constraints.gridy++;
-    Box b1 = new Box(BoxLayout.LINE_AXIS);
-    gridBox.add(b1, constraints);
-
-    b1.add(makeToolBtn(MicropolisTool.ROADS));
-    b1.add(makeToolBtn(MicropolisTool.RAIL));
-
-    constraints.gridy++;
-    Box b2 = new Box(BoxLayout.LINE_AXIS);
-    gridBox.add(b2, constraints);
-
-    b2.add(makeToolBtn(MicropolisTool.RESIDENTIAL));
-    b2.add(makeToolBtn(MicropolisTool.COMMERCIAL));
-    b2.add(makeToolBtn(MicropolisTool.INDUSTRIAL));
-
-    constraints.gridy++;
-    Box b3 = new Box(BoxLayout.LINE_AXIS);
-    gridBox.add(b3, constraints);
-
-    b3.add(makeToolBtn(MicropolisTool.FIRE));
-    b3.add(makeToolBtn(MicropolisTool.QUERY));
-    b3.add(makeToolBtn(MicropolisTool.POLICE));
-
-    constraints.gridy++;
-    Box b4 = new Box(BoxLayout.LINE_AXIS);
-    gridBox.add(b4, constraints);
-
-    b4.add(makeToolBtn(MicropolisTool.POWERPLANT));
-    b4.add(makeToolBtn(MicropolisTool.NUCLEAR));
-
-    constraints.gridy++;
-    Box b5 = new Box(BoxLayout.LINE_AXIS);
-    gridBox.add(b5, constraints);
-
-    b5.add(makeToolBtn(MicropolisTool.STADIUM));
-    b5.add(makeToolBtn(MicropolisTool.SEAPORT));
-
-    constraints.gridy++;
-    Box b6 = new Box(BoxLayout.LINE_AXIS);
-    gridBox.add(b6, constraints);
-
-    b6.add(makeToolBtn(MicropolisTool.AIRPORT));
-
-    // add glue to make all elements align toward top
-    constraints.gridy++;
-    constraints.weighty = 1.0;
-    gridBox.add(new JLabel(), constraints);
-
-    return toolBar;
-  }
-
-  private void selectTool(MicropolisTool newTool) {
-    toolButtons.get(newTool).setSelected(true);
-    if (newTool == currentTool) {
-      return;
-    }
-
-    if (currentTool != null) {
-      toolButtons.get(currentTool).setSelected(false);
-    }
-
-    currentTool = newTool;
-
-    currentToolLbl.setText(
-        STRINGS.containsKey("tool." + currentTool.name() + ".name")
-            ? STRINGS.getString("tool." + currentTool.name() + ".name")
-            : currentTool.name());
-
-    int cost = currentTool.getCost();
-    currentToolCostLbl.setText(cost != 0 ? formatFunds(cost) : " ");
+  public void setCurrentTool(final MicropolisTool currentTool) {
+    this.currentTool = currentTool;
   }
 
   public void doNewCity(boolean firstTime) {
