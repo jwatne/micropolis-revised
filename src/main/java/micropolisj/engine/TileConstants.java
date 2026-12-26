@@ -59,7 +59,7 @@ public class TileConstants {
   static final char WOODS5 = 43;
   public static final char RUBBLE = 44;
   public static final char FLOOD = 48;
-  static final char RADTILE = 52;
+  public static final char RADTILE = 52;
   public static final char FIRE = 56;
   static final char ROADBASE = 64;
   static final char HBRIDGE = 64;

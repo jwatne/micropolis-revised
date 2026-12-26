@@ -9,17 +9,14 @@
 package micropolisj.engine;
 
 import static micropolisj.engine.TileConstants.ALLBITS;
-import static micropolisj.engine.TileConstants.DIRT;
 import static micropolisj.engine.TileConstants.FIRE;
 import static micropolisj.engine.TileConstants.HHTHR;
 import static micropolisj.engine.TileConstants.LHTHR;
 import static micropolisj.engine.TileConstants.LOMASK;
 import static micropolisj.engine.TileConstants.PWRBIT;
-import static micropolisj.engine.TileConstants.RADTILE;
 import static micropolisj.engine.TileConstants.getDescriptionNumber;
 import static micropolisj.engine.TileConstants.getZoneSizeFor;
 import static micropolisj.engine.TileConstants.isArsonable;
-import static micropolisj.engine.TileConstants.isCombustible;
 import static micropolisj.engine.TileConstants.isZoneCenter;
 
 import java.util.*;
@@ -633,35 +630,6 @@ public class Micropolis {
     return popDensity[ypos / 2][xpos / 2];
   }
 
-  public void doMeltdown(int xpos, int ypos) {
-    makeExplosion(xpos - 1, ypos - 1);
-    makeExplosion(xpos - 1, ypos + 2);
-    makeExplosion(xpos + 2, ypos - 1);
-    makeExplosion(xpos + 2, ypos + 2);
-
-    for (int x = xpos - 1; x < xpos + 3; x++) {
-      for (int y = ypos - 1; y < ypos + 3; y++) {
-        setTile(x, y, (char) (FIRE + random.nextInt(4)));
-      }
-    }
-
-    for (int z = 0; z < 200; z++) {
-      int x = xpos - 20 + random.nextInt(41);
-      int y = ypos - 15 + random.nextInt(31);
-      if (!testBounds(x, y)) continue;
-
-      int t = map[y][x];
-      if (isZoneCenter(t)) {
-        continue;
-      }
-      if (isCombustible(t) || t == DIRT) {
-        setTile(x, y, RADTILE);
-      }
-    }
-
-    MessageUtilities.sendMessageAt(MicropolisMessage.MELTDOWN_REPORT, xpos, ypos, this);
-  }
-
   public void toggleAutoBudget() {
     autoBudget = !autoBudget;
     fireOptionsChanged();
@@ -832,7 +800,7 @@ public class Micropolis {
     }
   }
 
-  void makeExplosion(int xpos, int ypos) {
+  public void makeExplosion(int xpos, int ypos) {
     makeExplosionAt(xpos * 16 + 8, ypos * 16 + 8);
   }
 

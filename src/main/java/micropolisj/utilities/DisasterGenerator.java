@@ -91,9 +91,44 @@ public class DisasterGenerator {
     }
 
     int i = micropolis.getRandom().nextInt(candidates.size());
-    CityLocation p = candidates.get(i);
-    micropolis.doMeltdown(p.getX(), p.getY());
+    final CityLocation p = candidates.get(i);
+    doMeltdown(micropolis, p.getX(), p.getY());
     return true;
+  }
+
+  public static void doMeltdown(final Micropolis micropolis, final int xpos, final int ypos) {
+    micropolis.makeExplosion(xpos - 1, ypos - 1);
+    micropolis.makeExplosion(xpos - 1, ypos + 2);
+    micropolis.makeExplosion(xpos + 2, ypos - 1);
+    micropolis.makeExplosion(xpos + 2, ypos + 2);
+    final Random random = micropolis.getRandom();
+
+    for (int x = xpos - 1; x < xpos + 3; x++) {
+      for (int y = ypos - 1; y < ypos + 3; y++) {
+        micropolis.setTile(x, y, (char) (FIRE + random.nextInt(4)));
+      }
+    }
+
+    final char[][] map = micropolis.getMap();
+
+    for (int z = 0; z < 200; z++) {
+      int x = xpos - 20 + random.nextInt(41);
+      int y = ypos - 15 + random.nextInt(31);
+
+      if (!micropolis.testBounds(x, y)) continue;
+
+      int t = map[y][x];
+
+      if (isZoneCenter(t)) {
+        continue;
+      }
+
+      if (isCombustible(t) || t == DIRT) {
+        micropolis.setTile(x, y, RADTILE);
+      }
+    }
+
+    MessageUtilities.sendMessageAt(MicropolisMessage.MELTDOWN_REPORT, xpos, ypos, micropolis);
   }
 
   public static void makeMonster(final Micropolis micropolis) {

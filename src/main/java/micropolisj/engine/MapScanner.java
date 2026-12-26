@@ -45,6 +45,7 @@ import static micropolisj.engine.TileConstants.residentialZonePop;
 
 import java.util.Objects;
 import micropolisj.model.ZoneCount;
+import micropolisj.utilities.DisasterGenerator;
 import micropolisj.utilities.TransportationGenerator;
 
 /**
@@ -199,18 +200,20 @@ class MapScanner extends TileBehavior {
 
   private void doNuclearPower() {
     checkZonePower();
-    if (getCity().hasDisaster()
-        && getRandom().nextInt(MELTDOWN_TAB[getCity().getGameLevel()] + 1) == 0) {
-      getCity().doMeltdown(getXpos(), getYpos());
+    final Micropolis city = getCity();
+
+    if (city.hasDisaster() && getRandom().nextInt(MELTDOWN_TAB[city.getGameLevel()] + 1) == 0) {
+      DisasterGenerator.doMeltdown(city, getXpos(), getYpos());
       return;
     }
 
-    getCity().setNuclearCount(getCity().getNuclearCount() + 1);
-    if (getCity().getCityTime() % 8 == 0) {
+    city.setNuclearCount(city.getNuclearCount() + 1);
+
+    if (city.getCityTime() % 8 == 0) {
       repairZone(NUCLEAR, 4);
     }
 
-    getCity().getPowerPlants().add(new CityLocation(getXpos(), getYpos()));
+    city.getPowerPlants().add(new CityLocation(getXpos(), getYpos()));
   }
 
   private void doFireStation() {

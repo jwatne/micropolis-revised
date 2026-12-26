@@ -107,9 +107,7 @@ public class ToolbarGenerator {
   }
 
   private static void addAirportToolButton(
-      final GridBagConstraints constraints,
-      final JPanel gridBox,
-      final MainWindow window) {
+      final GridBagConstraints constraints, final JPanel gridBox, final MainWindow window) {
     constraints.gridy++;
     Box b6 = new Box(BoxLayout.LINE_AXIS);
     gridBox.add(b6, constraints);
